@@ -41,13 +41,21 @@ The repository name decides the address:
 
 All links are relative, so the site works at any of these addresses. Only `404.html` assumes the site is served from the domain root.
 
+## Live
+
+https://numerocracy.github.io (source: github.com/numerocracy/numerocracy.github.io, deployed from `main`)
+
 ## Links for the Harvard "Upload Link" form
 
-Use full URLs, not shorteners (the form asks for this). Replace `BASE` with the address you deploy to:
+Use full URLs, not shorteners (the form asks for this):
 
-- `BASE/` (the whole portfolio)
-- `BASE/work/stark-proximity-gaps/`
-- `BASE/work/order-book-gru/`
-- `BASE/work/signal-in-noise/`
-- `BASE/work/pricing-randomness/`
-- `BASE/work/motor-saathi/`
+- https://numerocracy.github.io/ (the whole portfolio)
+- https://numerocracy.github.io/work/stark-proximity-gaps/
+- https://numerocracy.github.io/work/order-book-gru/
+- https://numerocracy.github.io/work/signal-in-noise/
+- https://numerocracy.github.io/work/pricing-randomness/
+- https://numerocracy.github.io/work/motor-saathi/
+
+## Updating
+
+Edit, then `git commit` and `git push`. GitHub Pages rebuilds in about a minute.
