@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading the Order Book · Arpit Kumar</title>
+<meta name="description" content="A stateful GRU that predicts short-term price moves from limit-order-book streams, one tick at a time, within a budget of about 91 microseconds of one CPU core per prediction.">
+<meta name="theme-color" content="#0b0b1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("ak-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..700&family=Oswald:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body data-math>
+
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
+    <div class="nav-links label">
+      <a href="../../#work">Work</a>
+      <a href="../../#methods" class="hide-sm">Methods</a>
+      <a href="../../#log" class="hide-sm">Log</a>
+      <a href="../../#contact">Contact</a>
+      <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs label"><a href="../../">Index</a><span class="mute">/</span><a href="../../#work">Work</a><span class="mute">/</span><span>02</span></div>
+  <header class="cs-hero">
+    <div class="tags"><span class="tag on">Sequence models</span><span class="tag">Market microstructure</span><span class="tag">Real-time inference</span></div>
+    <h1 class="display">Reading the order book</h1>
+    <p class="dek">A limit order book is a market's live list of buy and sell orders. I built a model that reads it one tick at a time and predicts where the price is about to move, <b>with about 91 microseconds of a single CPU core for each prediction.</b></p>
+    <div class="cs-meta">
+      <div><span class="label">When</span>November 2026</div>
+      <div><span class="label">Setting</span>Wunder Fund "Alpha Connectome" (practice run after the deadline)</div>
+      <div><span class="label">Tools</span>PyTorch on Apple GPU, ONNX Runtime, Parquet</div>
+      <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/orderbook-gru-connectome" target="_blank" rel="noopener">orderbook-gru-connectome ↗</a></div>
+    </div>
+  </header>
+</div>
+
+<div class="cs-banner">
+  <canvas data-scene="lob" data-cell="3" data-fps="22" aria-label="Simulated order-book depth heatmap with the mid-price highlighted"></canvas>
+  <div class="canvas-caption"><span class="label"><span class="live-dot"></span>Live · a simulated order book</span><span class="eq">rows = price levels · blue = resting orders (depth) · highlighted = mid-price and trades · time flows right to left</span></div>
+</div>
+
+<main class="wrap">
+
+  <div class="glance">
+    <div><div class="v">0.660</div><div class="k">score on the full validation set: 1,873 sequences, 37.5M rows (official baseline 0.617)</div></div>
+    <div><div class="v">26.9<small>µs</small></div><div class="k">per prediction on one core, against a budget of about 91 µs</div></div>
+    <div><div class="v">46→15</div><div class="k">graph operations, after I hand-built the inference graph</div></div>
+    <div><div class="v">1<small>epoch</small></div><div class="k">about 20 minutes on a laptop GPU; validation was still rising</div></div>
+  </div>
+
+  <section class="tldr" aria-label="Summary">
+    <div class="label">In one minute</div>
+    <ol>
+      <li><b>Problem</b><span>Predict the next move of a price from 112 order-book numbers, one snapshot at a time, never seeing the future, 39.4 million times in 60 minutes on one CPU core.</span></li>
+      <li><b>Why me</b><span>At J.P. Morgan "high frequency" meant daily data. I wanted to work at the other end of the time axis, where compute is the constraint, not data.</span></li>
+      <li><b>Approach</b><span>Study the data first; feed the model changes, not just levels; use a recurrent network with a small memory; train it directly on the grading formula; hand-build the inference graph for speed.</span></li>
+      <li><b>Result</b><span>0.660 against the official baseline's 0.617, within the speed budget. Scored with the organisers' own metric code on their labelled validation set; not a leaderboard entry.</span></li>
+    </ol>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">01</span><h2>The problem</h2></div></header>
+    <div class="prose">
+      <p class="big">Picture two market stalls selling closely related goods. Above each hangs a price board that changes many times a second.</p>
+      <p>Each board lists the 11 best prices people will <strong>buy</strong> at and how much they want, the 11 best prices people will <strong>sell</strong> at and how much is on offer, and the trades that just happened. That board is a <strong>limit order book</strong>. At every moment you see both stalls' boards (112 numbers in all) and must guess where stall #1's price is about to go. The organisers grade two hidden "future movement" scores, <span class="num">t0</span> and <span class="num">t1</span>.</p>
+      <p>Three rules make it hard:</p>
+      <ol>
+        <li><strong>No peeking.</strong> The code receives one snapshot at a time and must answer before seeing the next, like a live trading system.</li>
+        <li><strong>Fresh start every day.</strong> Each sequence of 20,000 snapshots begins with an empty memory. The first 99 snapshots are a warm-up.</li>
+        <li><strong>A tiny budget.</strong> 39.4 million snapshots, one CPU core, 60 minutes. That leaves about <strong>91 microseconds per answer</strong>, including all overhead. Big models are out.</li>
+      </ol>
+      <div class="callout"><span class="label">How it is graded</span>A correlation between predictions and truth, weighted by how large each true move was. Getting the big moves right matters far more than the small wiggles. For context: markets are mostly noise, and the top ~35 teams on the public board were within 0.007 of each other.</div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">02</span><h2>Why it got personal</h2></div></header>
+    <div class="prose">
+      <p class="big">My first quant job was building high-frequency macro indices at J.P. Morgan. There, "high frequency" meant daily.</p>
+      <p>I always wondered what the other end of the time axis looked like: thousands of updates a second, where a model must answer before the next tick arrives, and where the binding constraint is compute, not data. In finance and in science, the models that matter most are often the ones that have to run in real time on modest hardware.</p>
+      <p>I found the Alpha Connectome after submissions had closed. I built the full solution anyway, as practice for the next round, because the question was the point: how much of a market's next move is already written in its order book? Every number on this page comes from the organisers' own scoring code, run on their labelled validation data.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">03</span><h2>Approach</h2></div></header>
+    <div class="prose">
+      <p>Five decisions made the difference. The first was not to model at all until I had looked at the data.</p>
+      <div class="pipe">
+        <div><b>t</b>Snapshot (112)</div>
+        <div><b>+</b>Change since t−1</div>
+        <div class="on"><b>GRU</b>Layer 1 · 128</div>
+        <div class="on"><b>GRU</b>Layer 2 · 128</div>
+        <div><b>head</b>128 → 64 → 2</div>
+        <div><b>out</b>t0, t1</div>
+      </div>
+      <h3><span class="step-n">01</span>Look before modelling</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>What the scan showed</th><th>What it meant</th></tr></thead>
+        <tbody>
+          <tr><td>All 112 features already sit in about [−2.4, 2.4]</td><td>No log transforms needed, so a smaller inference graph</td></tr>
+          <tr><td>Price-like features barely move (std ≈ 0.03), but their tick-to-tick changes correlate with the targets</td><td>Feed the model changes, not just levels</td></tr>
+          <tr><td>Targets are smooth: autocorrelation 0.97 at lag 1, 0.5 at lag 100, about 0 at lag 1,000</td><td>The model needs a memory of a few hundred ticks</td></tr>
+          <tr><td>t0 and t1 are strongly anti-correlated (−0.77)</td><td>One shared model with two outputs</td></tr>
+          <tr><td>About 25% of targets are exactly 0</td><td>Those rows carry zero weight in the score</td></tr>
+        </tbody>
+      </table></div>
+      <h3><span class="step-n">02</span>Show the model what changed</h3>
+      <p>A doctor learns more from "your temperature rose two degrees since this morning" than from "your temperature is 39°". Each tick the model sees the snapshot <em>and</em> its difference from the previous one: 224 inputs, scaled and clipped at ±8 to tame rare spikes. The previous snapshot rides along in the model's state, so this costs almost nothing.</p>
+      <h3><span class="step-n">03</span>A recurrent network, because the task is a stream</h3>
+      <p>A GRU keeps a small notebook of 128 numbers. Each tick it decides what to overwrite and what to keep, then reads its guess off the notebook. That matches the rules exactly: constant work per tick, only past information, and a reset is just a blank notebook.</p>
+      <h3><span class="step-n">04</span>Train on the score itself, the way it will run</h3>
+      <p>The loss is the negative of the competition metric, computed on each batch, so the model is optimised for exactly what is graded. Sequences are fed start to finish in chunks of 1,000 ticks, with the memory handed from chunk to chunk (truncated back-propagation through time), so training never sees a situation the live system won't. Data streams straight from Parquet: the training file alone is 29 GB.</p>
+      <h3><span class="step-n">05</span>Make it fast by hand-building the graph</h3>
+      <p>With one row at a time, arithmetic is cheap and <strong>each operation's fixed overhead dominates</strong>. PyTorch's standard exporter gave 46 operations and 36.6 µs per row, 80% slower than the baseline. I wrote the ONNX graph by hand instead: preprocessing as five primitive ops, two native GRU ops wired state-to-state with no reshapes, and a two-layer head. Result: 15 operations and 26.9 µs, with outputs matching PyTorch to 1e−6.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">04</span><h2>The mathematics, in plain words</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">THE GATED RECURRENT UNIT</div>
+        <div class="eq">$$\begin{aligned} z_t &= \sigma(W_z x_t + U_z h_{t-1} + b_z) && \text{how much to update}\\ r_t &= \sigma(W_r x_t + U_r h_{t-1} + b_r) && \text{how much past to consult}\\ \tilde h_t &= \tanh\!\bigl(W_h x_t + U_h (r_t \odot h_{t-1}) + b_h\bigr) && \text{candidate memory}\\ h_t &= (1-z_t)\odot h_{t-1} + z_t \odot \tilde h_t && \text{new memory} \end{aligned}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Two "gates" between 0 and 1 decide, number by number, whether to keep the old memory or write the new candidate. The work per tick is fixed, so the cost is predictable, which is essential under a microsecond budget.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">WHAT THE MODEL SEES</div>
+        <div class="eq">$$x_t = \operatorname{clip}\Bigl(\alpha \odot \bigl[\,s_t,\; s_t - s_{t-1}\,\bigr] + \beta,\; -8,\; 8\Bigr) \in \mathbb{R}^{224}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>The snapshot <span class="num">s<sub>t</sub></span> and how it changed since the last tick, each rescaled to a common range, with extreme values capped.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">THE SCORE, USED AS THE LOSS</div>
+        <div class="eq">$$\begin{gathered}\rho = \frac{\sum_i w_i (y_i-\bar y)(\hat y_i-\bar{\hat y})}{\sqrt{\sum_i w_i (y_i-\bar y)^2\;\sum_i w_i (\hat y_i-\bar{\hat y})^2}}\\[8pt] w_i = |y_i|,\qquad \mathcal{L} = -\tfrac12\bigl(\rho_{t0}+\rho_{t1}\bigr)\end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>A correlation where each moment counts in proportion to how big the true move was. By minimising its negative directly, the model cares about large moves exactly as much as the judge does.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">THE BUDGET</div>
+        <div class="eq">$$\begin{gathered}\frac{60 \text{ min} \times 1 \text{ core}}{39.4 \times 10^{6} \text{ rows}} \approx 91\ \mu\text{s per row}\\[8pt] \text{cost per row} \approx \sum_{\text{ops}} \bigl(\text{overhead} + \text{arithmetic}\bigr)\end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>At one row per call, a graph with many small operations is slow even if the total maths is tiny. Cutting operations from 46 to 15 mattered more than shrinking the model.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
+    <div class="prose">
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Model</th><th class="n">Validation, first 400 seqs</th><th class="n">Validation, all 1,873 seqs</th></tr></thead>
+        <tbody>
+          <tr><td>Official baseline GRU</td><td class="n">0.6306</td><td class="n">0.6171</td></tr>
+          <tr><td>This model, half an epoch</td><td class="n">0.6670</td><td class="n">—</td></tr>
+          <tr class="hl"><td>This model, one epoch (submitted package)</td><td class="n">0.6740</td><td class="n">0.6604</td></tr>
+        </tbody>
+      </table></div>
+      <figure class="fig">
+        <svg viewBox="0 0 640 200" role="img" aria-label="Latency per row: baseline 20.4 microseconds, first draft 36.6, final 26.9, against a budget of about 91" style="color:var(--fg)">
+          <g font-family="JetBrains Mono, monospace" font-size="12" fill="currentColor">
+            <line x1="190" y1="22" x2="190" y2="166" stroke="currentColor" opacity=".3"/>
+            <line x1="600" y1="22" x2="600" y2="166" stroke="#8f8fff" stroke-dasharray="4 4"/>
+            <text x="596" y="16" text-anchor="end" fill="#8f8fff">budget ≈ 91 µs</text>
+            <text x="16" y="49" opacity=".75">Baseline (~10 ops)</text>
+            <rect x="190" y="35" width="92" height="20" fill="currentColor" opacity=".35"/><text x="290" y="50">20.4 µs</text>
+            <text x="16" y="99" opacity=".75">First draft (46 ops)</text>
+            <rect x="190" y="85" width="165" height="20" fill="currentColor" opacity=".35"/><text x="363" y="100">36.6 µs</text>
+            <text x="16" y="149" opacity=".75">Final (15 ops)</text>
+            <rect x="190" y="135" width="121" height="20" fill="#2323ff"/><text x="319" y="150">26.9 µs</text>
+            <text x="190" y="188" opacity=".5">0</text>
+            <text x="600" y="188" text-anchor="middle" opacity=".5">91</text>
+          </g>
+        </svg>
+        <figcaption>Microseconds per prediction, measured single-threaded with ONNX Runtime on an Apple M4. The full 39.4M-row test set runs in about 18 minutes on that machine.</figcaption>
+      </figure>
+      <p>I also scored the packaged submission <strong>row by row through the platform's own interface</strong> on the first 40 validation sequences (0.697), to confirm the exported graph behaves like the trained model. Validation was still climbing when I stopped at one epoch.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>What I learned</h2></div></header>
+    <div class="prose">
+      <ul>
+        <li><strong>Under a real-time budget the bottleneck moves.</strong> It was per-operation overhead, not FLOPs. Measuring before optimising saved me from shrinking the wrong thing.</li>
+        <li><strong>Train the way it runs.</strong> Matching training to deployment (full sequences, carried state, the exact metric) bought more than architecture tweaks.</li>
+        <li><strong>Honest scoping matters.</strong> This was a practice run after the deadline; I report it as one.</li>
+        <li><strong>Next:</strong> finish the planned four epochs with a cosine schedule; retrain on train + validation; train on random 4,000-tick windows for roughly 4× larger batches; average two seeds inside one graph if the budget allows; check robustness on held-out training sequences.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">07</span><h2>References</h2></div></header>
+    <div>
+      <ol class="refs">
+        <li><span><b>K. Cho et al.</b> Learning Phrase Representations using RNN Encoder–Decoder for Statistical Machine Translation. EMNLP 2014.<span class="how">The gated recurrent unit.</span></span></li>
+        <li><span><b>R. Cont, A. Kukanov, S. Stoikov.</b> The Price Impact of Order Book Events. Journal of Financial Econometrics, 2014.<span class="how">Why changes in the book (order-flow imbalance) carry information about the next price move.</span></span></li>
+        <li><span><b>Z. Zhang, S. Zohren, S. Roberts.</b> DeepLOB: Deep Convolutional Neural Networks for Limit Order Books. IEEE Trans. Signal Processing, 2019.<span class="how">The reference point for deep learning on order books.</span></span></li>
+        <li><span><b>R. J. Williams, J. Peng.</b> An Efficient Gradient-Based Algorithm for On-Line Training of Recurrent Network Trajectories. Neural Computation, 1990.<span class="how">Truncated back-propagation through time.</span></span></li>
+        <li><span><b>ONNX.</b> <a href="https://onnx.ai/onnx/operators/onnx__GRU.html" target="_blank" rel="noopener">GRU operator specification</a>.<span class="how">Needed to re-order PyTorch's gate weights for the hand-built graph.</span></span></li>
+        <li><span><b>Wunder Fund.</b> <a href="https://wundernn.io/connectome" target="_blank" rel="noopener">Alpha Connectome challenge</a>.<span class="how">Data, rules and the official metric code.</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <nav class="next-prev" aria-label="More case studies">
+    <a href="../stark-proximity-gaps/"><span class="label">← 01 · Previous</span><div class="t">Where STARK proofs break</div></a>
+    <a href="../signal-in-noise/"><span class="label">Next · 03 →</span><div class="t">Signal at correlation 0.05</div></a>
+  </nav>
+</main>
+
+<footer class="foot" style="padding-top:48px">
+  <div class="wrap">
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Arpit Kumar</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+  </div>
+</footer>
+
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../../assets/js/dither.js"></script>
+<script defer src="../../assets/js/site.js"></script>
+</body>
+</html>

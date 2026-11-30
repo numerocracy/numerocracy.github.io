@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Arpit Kumar · Portfolio</title>
+<meta name="description" content="Arpit Kumar: mathematics, stochastic processes and computation. Research projects in coding theory, market microstructure, statistical learning and applied systems.">
+<meta property="og:title" content="Arpit Kumar · Computational Science Portfolio">
+<meta property="og:description" content="Problems I could not leave alone: STARK proof soundness, order-book prediction under a microsecond budget, signal at SNR 0.05, pricing randomness, and voice agents for farmers.">
+<meta name="theme-color" content="#0b0b1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("ak-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..700&family=Oswald:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+</head>
+<body>
+
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="./" aria-label="Arpit Kumar, home">
+      <span class="brand-mark">AK</span>
+      <span class="brand-name">Arpit Kumar</span>
+    </a>
+    <div class="nav-links label">
+      <a href="#work">Work</a>
+      <a href="#methods" class="hide-sm">Methods</a>
+      <a href="#log" class="hide-sm">Log</a>
+      <a href="#path" class="hide-sm">Path</a>
+      <a href="#contact">Contact</a>
+      <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
+    </div>
+  </div>
+</nav>
+
+<header class="hero">
+  <div class="wrap hero-inner">
+    <div class="kicker label">Portfolio · Computational Science &amp; Engineering</div>
+    <h1 class="display">Arpit Kumar</h1>
+    <p class="dek">Mathematician by training, quant by trade. I take noisy systems such as order books, proof systems and rural power grids, <strong>write down the mathematics, and then build the computation that has to survive contact with reality.</strong></p>
+    <div class="ctas">
+      <a class="btn solid" href="#work">Selected work <span class="arr">→</span></a>
+      <a class="btn" href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub <span class="arr">↗</span></a>
+      <a class="btn" href="https://gradientalpha.github.io/" target="_blank" rel="noopener">Writing <span class="arr">↗</span></a>
+    </div>
+  </div>
+  <div class="hero-canvas-wrap">
+    <canvas class="hero-canvas" data-scene="ou" data-cell="3" data-fps="22" aria-label="Animated density of an Ornstein–Uhlenbeck particle ensemble, rendered as blue dithering"></canvas>
+    <div class="wrap canvas-caption">
+      <span class="label"><span class="live-dot"></span>Live · about 2,000 Ornstein–Uhlenbeck paths</span>
+      <span class="eq">dX<sub>t</sub> = θ(μ<sub>t</sub> − X<sub>t</sub>)dt + σ<sub>t</sub>dW<sub>t</sub> · each column is their density (Fokker–Planck by Monte Carlo) · highlighted = 2 sample paths</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+<!-- 01 STATEMENT -->
+<section class="section" id="statement">
+  <div class="wrap">
+    <div class="statement reveal">
+      <div class="label">01 — Statement</div>
+      <div>
+        <p class="lede">I studied mathematics to understand how things work. I spent eight years using it to decide what things are worth. <em>I want to spend the next decade on the computation in between.</em></p>
+        <div class="body">
+          <p>My training is an integrated M.Sc. in Mathematics &amp; Computing at BIT Mesra, where the courses I placed top-three in were the ones that later ran my career: probability, stochastic processes, operations research, functional analysis. Since then I have used that mathematics wherever it fit: nowcasting models and a big-data shipping index at J.P. Morgan, physics-informed climate models and district-scale analytics for the Government of India and the Asian Development Bank, and today technical diligence on deep-tech companies as an investor.</p>
+          <p>One pattern kept coming back. The hard part is rarely the model. It is the gap between an elegant equation and a computation that respects real constraints: a microsecond budget, a finite field, a test built to catch overfitting, a farmer who wants to give instructions in Marathi at 2 AM. That gap is what computational science is about. In 2026 I started closing it on purpose: I entered research challenges in coding theory, market microstructure and statistical learning, and documented each one as if a stranger had to reproduce it.</p>
+          <p>The work below is that record. Each project starts with the problem and why it got hold of me, then the mathematics, in words before symbols. Where something failed, I kept the negative result, because in these problems a clean "no" is worth more than a lucky "yes".</p>
+        </div>
+      </div>
+    </div>
+    <div class="facts reveal">
+      <div class="fact"><div class="v">M.Sc.</div><div class="k">Mathematics &amp; Computing, BIT Mesra. Distinction, Best Final-Year Thesis</div></div>
+      <div class="fact"><div class="v">8 yrs</div><div class="k">applied quantitative research: J.P. Morgan, Government of India, ADB, venture</div></div>
+      <div class="fact"><div class="v">5</div><div class="k">research challenges and hackathons in 2026: proofs, order books, signals, voice</div></div>
+      <div class="fact"><div class="v">225.8M</div><div class="k">subsets <span class="num">C(32,12)</span> searched exhaustively per candidate, in my finite-field engine</div></div>
+    </div>
+  </div>
+</section>
+
+<!-- 02 WORK -->
+<section class="section" id="work">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="idx">02 — Selected work</div>
+      <div>
+        <h2 class="display">Problems I could not leave alone</h2>
+        <p class="aside">Five case studies, all written the same way: the problem, why it became personal, the approach, the mathematics in plain words, the results (including what failed), and the references I leaned on.</p>
+      </div>
+    </div>
+
+    <div class="work-grid">
+      <a class="card feature reveal" href="work/stark-proximity-gaps/">
+        <div class="art"><canvas data-scene="roots" data-cell="3" data-fps="20" aria-hidden="true"></canvas><span class="badge label">Flagship</span></div>
+        <div class="meta">
+          <div class="row"><span class="label">No. 01 · Nov 2026</span><span class="label mute">provably.fast · Bunker</span></div>
+          <div class="tags"><span class="tag">Coding theory</span><span class="tag">Finite fields</span><span class="tag">Formal proof</span></div>
+          <h3>Where STARK proofs break</h3>
+          <p class="problem"><b>The problem.</b> A STARK proof is only as safe as the number of "unlucky" random challenges hiding inside a Reed–Solomon code, and nobody knows that number exactly. I went looking for it three ways: explicit constructions, an exhaustive search engine in C, and machine-checked proofs in Lean 4.</p>
+          <div class="metric">
+            <div><span class="v">504</span><span class="k">bad challenges, rebuilt and certified</span></div>
+            <div><span class="v">71,945,759</span><span class="k">the prime that refuted a posted lemma</span></div>
+            <div><span class="v">8</span><span class="k">leads filed in one 3-hour window</span></div>
+          </div>
+        </div>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="card reveal" href="work/order-book-gru/">
+        <div class="art"><canvas data-scene="lob" data-cell="3" data-fps="20" aria-hidden="true"></canvas></div>
+        <div class="meta">
+          <div class="row"><span class="label">No. 02 · Nov 2026</span><span class="label mute">Wunder Fund</span></div>
+          <div class="tags"><span class="tag">Sequence models</span><span class="tag">Real-time</span><span class="tag">Low latency</span></div>
+          <h3>Reading the order book</h3>
+          <p class="problem"><b>The problem.</b> Predict the next price move from 112 numbers that change many times a second, one tick at a time, with about 91 µs of a single CPU core per answer.</p>
+          <div class="metric">
+            <div><span class="v">0.660</span><span class="k">weighted Pearson (baseline 0.617)</span></div>
+            <div><span class="v">26.9 µs</span><span class="k">per prediction</span></div>
+          </div>
+        </div>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="card reveal" href="work/signal-in-noise/">
+        <div class="art"><canvas data-scene="noise" data-cell="3" data-fps="16" aria-hidden="true"></canvas></div>
+        <div class="meta">
+          <div class="row"><span class="label">No. 03 · Nov 2026</span><span class="label mute">AlphaNova · CrunchDAO</span></div>
+          <div class="tags"><span class="tag">Statistical inference</span><span class="tag">Overfitting</span></div>
+          <h3>Signal at correlation 0.05</h3>
+          <p class="problem"><b>The problem.</b> When the true correlation is 0.05, almost every pattern you find is noise. Two forecasting tournaments, one question: how do you prove that an edge is real before it costs money?</p>
+          <div class="metric">
+            <div><span class="v">1.46</span><span class="k">Sharpe of per-period correlation</span></div>
+            <div><span class="v">92%</span><span class="k">of held-out periods positive</span></div>
+          </div>
+        </div>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="card reveal" href="work/pricing-randomness/">
+        <div class="art"><canvas data-scene="heat" data-cell="3" data-fps="24" aria-hidden="true"></canvas></div>
+        <div class="meta">
+          <div class="row"><span class="label">No. 04 · 2018 to 2024</span><span class="label mute">Open source</span></div>
+          <div class="tags"><span class="tag">Stochastic calculus</span><span class="tag">Numerical methods</span></div>
+          <h3>Pricing randomness</h3>
+          <p class="problem"><b>The problem.</b> Turn one stochastic differential equation into a price. I derived and coded Black–Scholes from scratch, checked it against a binomial lattice, extended it to American, power and binary options, and estimated volatility with GARCH.</p>
+          <div class="metric">
+            <div><span class="v">SDE → PDE</span><span class="k">via Itô's lemma</span></div>
+            <div><span class="v">Live</span><span class="k">convergence widget</span></div>
+          </div>
+        </div>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="card reveal" href="work/motor-saathi/">
+        <div class="art"><canvas data-scene="wave" data-cell="3" data-fps="22" aria-hidden="true"></canvas></div>
+        <div class="meta">
+          <div class="row"><span class="label">No. 05 · Nov 2026</span><span class="label mute">Build for Bharat · Round 2</span></div>
+          <div class="tags"><span class="tag">Language</span><span class="tag">Safety-critical systems</span><span class="tag">Impact</span></div>
+          <h3>Motor Saathi</h3>
+          <p class="problem"><b>The problem.</b> Grid power often reaches Indian farms in the middle of the night. I built a voice agent that lets a farmer start the irrigation pump by speaking Hindi, Marathi, English or a mix, without walking to the field in the dark.</p>
+          <div class="metric">
+            <div><span class="v">3 + mix</span><span class="k">languages, Devanagari and romanized</span></div>
+            <div><span class="v">38</span><span class="k">automated tests</span></div>
+          </div>
+        </div>
+        <span class="go" aria-hidden="true">↗</span>
+      </a>
+
+      <a class="card reveal" href="#log" style="justify-content:center">
+        <div class="meta" style="justify-content:center">
+          <div class="label">And 25 more</div>
+          <h3>The full log</h3>
+          <p class="problem">Every public repository since 2017, from gradient descent written by hand to GARCH, PCA via SVD, LSTMs and cross-chain protocols, filterable by the mathematics it uses.</p>
+        </div>
+        <span class="go" aria-hidden="true">↓</span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- 03 METHODS -->
+<section class="section" id="methods">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="idx">03 — Methods</div>
+      <div>
+        <h2 class="display">Where the mathematics shows up</h2>
+        <p class="aside">The pillars of computational science, mapped to the case studies. Read across a row to see a method used in different settings; read down a column to see what one project needed.</p>
+      </div>
+    </div>
+    <div class="matrix-wrap reveal">
+      <table class="matrix">
+        <thead>
+          <tr>
+            <th class="label">Pillar</th>
+            <th class="p label"><a href="work/stark-proximity-gaps/">01<br>STARKs</a></th>
+            <th class="p label"><a href="work/order-book-gru/">02<br>Order book</a></th>
+            <th class="p label"><a href="work/signal-in-noise/">03<br>Signal</a></th>
+            <th class="p label"><a href="work/pricing-randomness/">04<br>Pricing</a></th>
+            <th class="p label"><a href="work/motor-saathi/">05<br>Saathi</a></th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><td class="pillar">Stochastic processes &amp; SDEs<small>Itô calculus, Brownian motion, Ornstein–Uhlenbeck, GARCH</small></td><td class="c"></td><td class="c"><span class="cell half"></span></td><td class="c"><span class="cell half"></span></td><td class="c"><span class="cell full"></span></td><td class="c"></td></tr>
+          <tr><td class="pillar">Numerical methods<small>lattices, convergence, Monte Carlo, polynomial arithmetic</small></td><td class="c"><span class="cell full"></span></td><td class="c"></td><td class="c"></td><td class="c"><span class="cell full"></span></td><td class="c"></td></tr>
+          <tr><td class="pillar">Statistical inference<small>permutation nulls, walk-forward validation with embargo, information coefficient</small></td><td class="c"></td><td class="c"><span class="cell half"></span></td><td class="c"><span class="cell full"></span></td><td class="c"><span class="cell half"></span></td><td class="c"></td></tr>
+          <tr><td class="pillar">Machine learning<small>recurrent networks, gradient boosting, ridge, metric-as-loss</small></td><td class="c"></td><td class="c"><span class="cell full"></span></td><td class="c"><span class="cell full"></span></td><td class="c"></td><td class="c"><span class="cell half"></span></td></tr>
+          <tr><td class="pillar">Algebra &amp; coding theory<small>finite fields, roots of unity, Reed–Solomon codes, list decoding</small></td><td class="c"><span class="cell full"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+          <tr><td class="pillar">Formal verification<small>Lean 4, kernel-checked statements, axiom audits</small></td><td class="c"><span class="cell full"></span></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td></tr>
+          <tr><td class="pillar">High-performance computing<small>multi-threaded C search, hand-built ONNX graphs, µs budgets</small></td><td class="c"><span class="cell full"></span></td><td class="c"><span class="cell full"></span></td><td class="c"><span class="cell half"></span></td><td class="c"></td><td class="c"></td></tr>
+          <tr><td class="pillar">Systems &amp; human factors<small>state machines, safety interlocks, multilingual parsing</small></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"></td><td class="c"><span class="cell full"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="legend"><span><span class="cell full"></span> central to the project</span><span><span class="cell half"></span> supporting role</span></div>
+  </div>
+</section>
+
+<!-- 04 INSTITUTIONS -->
+<section class="section" id="institutions">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="idx">04 — Inside institutions</div>
+      <div>
+        <h2 class="display">Applied research at scale</h2>
+        <p class="aside">Professional work where the code is not public but the methods are the same: time series, networks, language models and physics-informed learning, applied to economies and climate.</p>
+      </div>
+    </div>
+    <div class="rows reveal">
+      <div class="r"><span class="when">2021–24</span><span class="cat tag">Govt. of India</span><span class="what">Climate-PIML<span>A hybrid physics-informed machine-learning model for short-term flood and drought prediction at district level, across several spatial and temporal scales.</span></span><span class="out">PDE prior + data</span></div>
+      <div class="r"><span class="when">2021–24</span><span class="cat tag">PMO</span><span class="what">The "Delta" framework<span>Led a quantitative, AI-driven ranking and monitoring framework for India's Aspirational Districts Programme.</span></span><span class="out">112 districts</span></div>
+      <div class="r"><span class="when">2021–24</span><span class="cat tag">ADB</span><span class="what">Value-chain resilience<span>Network and time-series analysis of global trade and value chains for the Asian Development Bank.</span></span><span class="out">+14% resilience</span></div>
+      <div class="r"><span class="when">2021–24</span><span class="cat tag">Govt. of India</span><span class="what">Energy-transition economics<span>Techno-economic analysis of green hydrogen and battery technologies; assessment of carbon sequestration, removal and tracking methods for net-zero goals.</span></span><span class="out">techno-economic</span></div>
+      <div class="r"><span class="when">2018–21</span><span class="cat tag">J.P. Morgan</span><span class="what">JPM Big Data Shipping Index<span>A global trade-flow estimator built from high-frequency AIS ship-position data.</span></span><span class="out">AIS big data</span></div>
+      <div class="r"><span class="when">2018–21</span><span class="cat tag">J.P. Morgan</span><span class="what">Nowcasters &amp; high-frequency indices<span>Estimated Lebanon's growth from heterogeneous macro indicators; built 14 high-frequency indices that track macro activity as alternative data.</span></span><span class="out">R² 0.73 · 14 indices</span></div>
+      <div class="r"><span class="when">2018–21</span><span class="cat tag">J.P. Morgan</span><span class="what">Hawk-o-Meter &amp; ESG scoring<span>Transformer (BERT) models that read central-bank policy tone (SARB), and an NLP-based ESG score predictor.</span></span><span class="out">F1 0.81 · MAPE 9.3%</span></div>
+      <div class="r"><span class="when">2018–21</span><span class="cat tag">J.P. Morgan</span><span class="what">Crisis &amp; emissions models<span>A predictive financial-crisis model for Mexico from macro parameters and surprise indices; regression tests for structural breaks in CO₂ emissions across the top 20 emitters, read through the Kaya decomposition.</span></span><span class="out">structural breaks</span></div>
+      <div class="r"><span class="when">2017</span><span class="cat tag">Capital Float</span><span class="what">Credit risk &amp; Monte Carlo stress tests<span>PD, EAD and LGD models for a $70M SME loan book; Monte Carlo simulation of a 20% market downturn.</span></span><span class="out">+16% accuracy</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- 05 LOG -->
+<section class="section" id="log">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="idx">05 — Log</div>
+      <div>
+        <h2 class="display">Everything, in order</h2>
+        <p class="aside">The public trail on <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a>, newest first, tagged by the mathematics underneath.</p>
+      </div>
+    </div>
+    <div class="filters" role="group" aria-label="Filter log">
+      <button class="tag on" data-f="all" aria-pressed="true">All</button>
+      <button class="tag" data-f="stoch" aria-pressed="false">Stochastic &amp; time series</button>
+      <button class="tag" data-f="ml" aria-pressed="false">Learning</button>
+      <button class="tag" data-f="alg" aria-pressed="false">Algebra &amp; cryptography</button>
+      <button class="tag" data-f="num" aria-pressed="false">Numerical &amp; optimisation</button>
+      <button class="tag" data-f="sys" aria-pressed="false">Systems</button>
+      <button class="tag" data-f="econ" aria-pressed="false">Economics &amp; data</button>
+    </div>
+    <div class="rows log">
+      <a class="r" data-k="alg num sys" href="work/stark-proximity-gaps/"><span class="when">2026·11</span><span class="cat tag on">Proof</span><span class="what">Where STARK proofs break<span>Bad challenges in Reed–Solomon proximity gaps over BabyBear; C search engine; Lean 4 kernel replay.</span></span><span class="out">case study →</span></a>
+      <a class="r" data-k="ml stoch sys" href="work/order-book-gru/"><span class="when">2026·11</span><span class="cat tag on">Model</span><span class="what">Reading the order book<span>A stateful GRU on limit-order-book streams under a one-core budget.</span></span><span class="out">case study →</span></a>
+      <a class="r" data-k="ml stoch" href="work/signal-in-noise/"><span class="when">2026·11</span><span class="cat tag on">Signal</span><span class="what">Signal at correlation 0.05<span>AlphaNova cross-sectional signals and the CrunchDAO DataCrunch ensemble.</span></span><span class="out">case study →</span></a>
+      <a class="r" data-k="sys ml" href="work/motor-saathi/"><span class="when">2026·11</span><span class="cat tag on">Agent</span><span class="what">Motor Saathi<span>A voice-first pump controller for Indian farmers, in Hindi, Marathi and English.</span></span><span class="out">case study →</span></a>
+      <a class="r" data-k="econ" href="https://github.com/Pseud0n1nja/Investment-Theses-Research-and-Analysis" target="_blank" rel="noopener"><span class="when">2026·02</span><span class="cat tag">Research</span><span class="what">Investment theses &amp; analysis<span>First-principles sector research across deep tech, climate, fintech and macro.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="econ alg" href="https://github.com/Pseud0n1nja/BlockAnalytics" target="_blank" rel="noopener"><span class="when">2025·07</span><span class="cat tag">Data</span><span class="what">BlockAnalytics<span>On-chain research with Bitquery, Glassnode, Flipside and Dune.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="alg sys" href="https://github.com/Pseud0n1nja/FlareBond" target="_blank" rel="noopener"><span class="when">2024·11</span><span class="cat tag">Protocol</span><span class="what">FlareBond<span>A cross-chain bridge with event-driven attestation through Flare's data connector and time-series oracle.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="stoch" href="https://github.com/Pseud0n1nja/AB-Testing" target="_blank" rel="noopener"><span class="when">2024·08</span><span class="cat tag">Stats</span><span class="what">A/B testing framework<span>Experiment design, power and analysis for content and user tests.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="stoch num" href="work/pricing-randomness/"><span class="when">2024·07</span><span class="cat tag on">Stochastic</span><span class="what">Black–Scholes from scratch &amp; ETH binary options<span>Closed form, binomial lattice, American, power and binary options.</span></span><span class="out">case study →</span></a>
+      <a class="r" data-k="econ" href="https://github.com/Pseud0n1nja/Uber-Demand-Supply-Analysis" target="_blank" rel="noopener"><span class="when">2024·07</span><span class="cat tag">Analysis</span><span class="what">Uber supply–demand gap<span>Where and when cancellations and car shortages lose revenue.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="econ" href="https://github.com/Pseud0n1nja/IndianSchools-Program-Implementation-and-Engagement-Analysis" target="_blank" rel="noopener"><span class="when">2024·07</span><span class="cat tag">Impact</span><span class="what">Indian schools programme analysis<span>Student engagement and learning time across 15 districts, with year-two recommendations.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="alg sys" href="https://github.com/Pseud0n1nja/Aleo-StableCoin" target="_blank" rel="noopener"><span class="when">2023·11</span><span class="cat tag">Protocol</span><span class="what">Aleo stablecoin<span>A stablecoin prototype on Aleo's zero-knowledge chain.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="sys econ" href="https://github.com/Pseud0n1nja/DeCarbTracker" target="_blank" rel="noopener"><span class="when">2023·11</span><span class="cat tag">Climate</span><span class="what">DeCarbTracker<span>Carbon-impact accounting on Ethereum: ERC-20 credits, IPFS storage, oracles.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="stoch econ" href="https://github.com/Pseud0n1nja/Econometry" target="_blank" rel="noopener"><span class="when">2023·11</span><span class="cat tag">Econometrics</span><span class="what">Econometry<span>Econometric modelling notebooks.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="ml" href="https://github.com/Pseud0n1nja/Recommendation-System" target="_blank" rel="noopener"><span class="when">2023·04</span><span class="cat tag">Learning</span><span class="what">Recommender engine<span>Book recommendations on the GoodReads dataset, in R.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="econ alg" href="https://github.com/Pseud0n1nja/sql_models" target="_blank" rel="noopener"><span class="when">2022·03</span><span class="cat tag">Data</span><span class="what">SQL models for Flipside Crypto<span>Tables and views for on-chain analytics.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="alg econ" href="https://github.com/Pseud0n1nja/Fundraising-via-Tokenization-Columbia-FinTech-Boot-Camp" target="_blank" rel="noopener"><span class="when">2020·08</span><span class="cat tag">Protocol</span><span class="what">Fundraising via tokenization<span>Columbia FinTech Boot Camp group project: a security-token offering for private equity.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="econ" href="https://github.com/Pseud0n1nja/ECON1152-Harvard-Chetty-Course" target="_blank" rel="noopener"><span class="when">2020·05</span><span class="cat tag">Course</span><span class="what">Harvard ECON 1152<span>Work for Raj Chetty's "Using Big Data to Solve Economic and Social Problems".</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="ml" href="https://github.com/Pseud0n1nja/McKinsey-Hackathon" target="_blank" rel="noopener"><span class="when">2018·10</span><span class="cat tag">Hackathon</span><span class="what">McKinsey hackathon: stroke prediction<span>Random forests to XGBoost, with SMOTE for a heavily imbalanced target.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="ml" href="https://github.com/Pseud0n1nja/Kaggle-TalkingData-AdTracking-Fraud-Detection-Challenge" target="_blank" rel="noopener"><span class="when">2018·09</span><span class="cat tag">Kaggle</span><span class="what">TalkingData ad-fraud detection<span>Boosting on very large, highly imbalanced click data.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="ml stoch" href="https://github.com/Pseud0n1nja/Stock-Price-Forecasting-using-LSTMs" target="_blank" rel="noopener"><span class="when">2018·09</span><span class="cat tag">Time series</span><span class="what">Stock forecasting with LSTMs<span>Recurrent networks on price series.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="stoch ml" href="https://github.com/Pseud0n1nja/Cryptocurrencies-GLM" target="_blank" rel="noopener"><span class="when">2018·09</span><span class="cat tag">Stats</span><span class="what">Cryptocurrencies GLM<span>Generalised linear models across seven co-moving crypto assets.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="stoch" href="https://github.com/Pseud0n1nja/GARCH-modelling" target="_blank" rel="noopener"><span class="when">2018·08</span><span class="cat tag">Stochastic</span><span class="what">GARCH volatility modelling<span>Volatility clustering and long-run variance on index returns.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="ml" href="https://github.com/Pseud0n1nja/Twitter-Sentiment-Anslysis" target="_blank" rel="noopener"><span class="when">2018·08</span><span class="cat tag">Language</span><span class="what">Twitter sentiment<span>Hands-on NLP for sentiment classification.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="num ml" href="https://github.com/Pseud0n1nja/Gradient-Descent" target="_blank" rel="noopener"><span class="when">2018·07</span><span class="cat tag">Numerical</span><span class="what">Gradient descent from scratch<span>The optimiser behind everything else, written by hand.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="num ml" href="https://github.com/Pseud0n1nja/Tele-Churn-Principal-component-analysis" target="_blank" rel="noopener"><span class="when">2018·07</span><span class="cat tag">Linear algebra</span><span class="what">PCA via eigendecomposition and SVD<span>Dimensionality reduction for telecom churn with logistic regression.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="num ml" href="https://github.com/Pseud0n1nja/Support-vector-machine" target="_blank" rel="noopener"><span class="when">2018·07</span><span class="cat tag">Learning</span><span class="what">Support vector machines<span>Letter recognition with kernels.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="ml" href="https://github.com/Pseud0n1nja/K-means-clustering" target="_blank" rel="noopener"><span class="when">2018·07</span><span class="cat tag">Learning</span><span class="what">K-means &amp; hierarchical clustering<span>Unsupervised learning, implemented in Python.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="num ml" href="https://github.com/Pseud0n1nja/Advanced-Regression-Generalisation-and-Regularization" target="_blank" rel="noopener"><span class="when">2018·07</span><span class="cat tag">Optimisation</span><span class="what">Regularisation: ridge and lasso<span>Polynomial regression, pipelines and the bias–variance trade-off on US electricity data.</span></span><span class="out">repo ↗</span></a>
+      <a class="r" data-k="stoch econ" href="https://github.com/Pseud0n1nja/STATISTICAL-MODELING-FOR-SME-S-CREDIT-LENDING-IN-INDIA" target="_blank" rel="noopener"><span class="when">2017·06</span><span class="cat tag">Thesis</span><span class="what">Statistical modelling of SME credit in India<span>Final-year thesis, Dept. of Applied Mathematics, BIT Mesra (Best Final-Year Thesis).</span></span><span class="out">repo ↗</span></a>
+    </div>
+    <div class="log-foot">
+      <span class="label mute" id="log-count"></span>
+      <button class="btn" id="log-more" type="button"><span class="t">Show all</span> <span class="arr">↓</span></button>
+    </div>
+  </div>
+</section>
+
+<!-- 06 PATH -->
+<section class="section" id="path">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="idx">06 — Path</div>
+      <div>
+        <h2 class="display">From proofs to markets, and back</h2>
+      </div>
+    </div>
+    <div class="path reveal">
+      <div class="step"><div class="y">2012–17</div><div class="o">BIT Mesra</div><p>Integrated M.Sc., Mathematics &amp; Computing. Top three in probability &amp; statistics, stochastic processes, operations research, functional analysis, multivariable calculus and algebra.</p></div>
+      <div class="step"><div class="y">2017</div><div class="o">Capital Float</div><p>Quantitative research intern. Credit-risk models and Monte Carlo stress tests for SME lending.</p></div>
+      <div class="step"><div class="y">2018–21</div><div class="o">J.P. Morgan</div><p>Data scientist, quantitative macro strategy, London &amp; Mumbai. Nowcasting, NLP and alternative-data indices.</p></div>
+      <div class="step"><div class="y">2021–24</div><div class="o">Govt. of India · ADB</div><p>Consultant / Under Secretary, data science &amp; impact research, New Delhi &amp; Manila. Climate, districts, trade networks.</p></div>
+      <div class="step"><div class="y">2024</div><div class="o">Insignia Ventures</div><p>Deep-tech VC fellow (part-time). Sourced 12 vertical-AI and deep-tech companies; led diligence on 7.</p></div>
+      <div class="step now"><div class="y">2025 –</div><div class="o">Mirae Asset Ventures</div><p>Senior Investment Analyst, growth. Technical diligence across spacetech, AI and EV. Evenings: the research on this page.</p></div>
+    </div>
+    <div class="honours reveal">
+      <div><b>JPMorgan Stock Picking Challenge, 2019: winner</b>Quantitative ML plus equity research; 57% alpha. Also JPMorgan ML Expert Award, 2019.</div>
+      <div><b>Global Mathematical Testing, 2007</b>World rank 36. Scored 100/100 in mathematics in AISSE 2009 (top 0.1% merit award).</div>
+      <div><b>National examinations</b>Qualified Indian Statistical Institute (2018) and IIT-JAM (2015).</div>
+    </div>
+  </div>
+</section>
+
+<section id="method-note">
+  <div class="wrap">
+    <div class="note reveal">
+      <div class="label">How I work</div>
+      <p>I use AI coding agents (Claude Code) the way a lab uses instruments: to run searches, draft code and keep the books. I treat their output like an untrusted co-author's. Every number on this site was rerun from my own scripts, scored with the organiser's code, hashed, or kernel-checked before I put my name on it. The choice of problems, the hypotheses and the judgement calls are mine.</p>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot" id="contact">
+  <canvas class="field" data-scene="field" data-cell="4" data-fps="14" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="label">07 — Contact</div>
+    <h2 class="display" style="margin-top:14px">Let's talk<br>about hard problems</h2>
+    <div class="contact">
+      <a class="btn solid" href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com <span class="arr">→</span></a>
+      <a class="btn" href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub <span class="arr">↗</span></a>
+      <a class="btn" href="https://gradientalpha.github.io/" target="_blank" rel="noopener">GradientAlpha (writing) <span class="arr">↗</span></a>
+    </div>
+    <div class="base">
+      <span>© <span data-year>2026</span> Arpit Kumar</span>
+      <span>Set in Oswald, Mona Sans &amp; JetBrains Mono. Every image on this site is computed.</span>
+    </div>
+  </div>
+</footer>
+
+<script src="assets/js/dither.js" defer></script>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

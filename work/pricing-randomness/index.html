@@ -1,0 +1,324 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pricing Randomness · Arpit Kumar</title>
+<meta name="description" content="From one stochastic differential equation to a price: Black–Scholes derived and implemented from scratch, cross-checked against a binomial lattice, extended to American, power and binary options, with GARCH volatility.">
+<meta name="theme-color" content="#0b0b1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("ak-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..700&family=Oswald:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+<style>
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .seg button { cursor: pointer; background: none; }
+</style>
+</head>
+<body data-math>
+
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
+    <div class="nav-links label">
+      <a href="../../#work">Work</a>
+      <a href="../../#methods" class="hide-sm">Methods</a>
+      <a href="../../#log" class="hide-sm">Log</a>
+      <a href="../../#contact">Contact</a>
+      <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs label"><a href="../../">Index</a><span class="mute">/</span><a href="../../#work">Work</a><span class="mute">/</span><span>04</span></div>
+  <header class="cs-hero">
+    <div class="tags"><span class="tag on">Stochastic calculus</span><span class="tag">Numerical methods</span><span class="tag">Volatility</span></div>
+    <h1 class="display">Pricing randomness</h1>
+    <p class="dek">Most people meet Black–Scholes as a formula. I wanted to meet it as a consequence: <b>start from one stochastic differential equation, derive the price, then make a completely different numerical method agree with it,</b> and see exactly where and why they disagree.</p>
+    <div class="cs-meta">
+      <div><span class="label">When</span>2018 (GARCH) · 2024 (pricing)</div>
+      <div><span class="label">Setting</span>Open-source notebooks, then live ETH data</div>
+      <div><span class="label">Tools</span>Python, NumPy, SciPy, arch</div>
+      <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/CryptoQuant" target="_blank" rel="noopener">CryptoQuant ↗</a> · <a href="https://github.com/Pseud0n1nja/GARCH-modelling" target="_blank" rel="noopener">GARCH ↗</a></div>
+    </div>
+  </header>
+</div>
+
+<div class="cs-banner">
+  <canvas data-scene="heat" data-cell="3" data-fps="24" aria-label="A widening cone of probability for the log-price, a dashed strike line, and simulated price paths"></canvas>
+  <div class="canvas-caption"><span class="label"><span class="live-dot"></span>Live · where the price might go</span><span class="eq">blue = transition density of log-price, spreading like √t · dashed = strike K · highlighted = Monte Carlo paths</span></div>
+</div>
+
+<main class="wrap">
+
+  <div class="glance">
+    <div><div class="v">1 → 3</div><div class="k">one SDE, three steps to a price: Itô's lemma, a hedging argument, a PDE</div></div>
+    <div><div class="v">2</div><div class="k">independent methods cross-checked: closed form against a binomial lattice</div></div>
+    <div><div class="v">4</div><div class="k">contracts priced: European, American, power and binary (cash-or-nothing)</div></div>
+    <div><div class="v">24 / 7</div><div class="k">volatility from hourly ETH prices, annualised for a market that never closes</div></div>
+  </div>
+
+  <section class="tldr" aria-label="Summary">
+    <div class="label">In one minute</div>
+    <ol>
+      <li><b>Problem</b><span>What is the fair price today of a bet whose payoff depends on a random future, and how do you know your code computes it correctly?</span></li>
+      <li><b>Why me</b><span>Stochastic processes was one of my strongest courses. Later I used Monte Carlo at work but relied on library functions I could not have written. I wanted to own the theory end to end.</span></li>
+      <li><b>Approach</b><span>Derive Black–Scholes from the SDE; build a binomial lattice independently; check one against the other; extend to American, power and binary options; estimate volatility from data and with GARCH.</span></li>
+      <li><b>Result</b><span>The lattice converges to the closed form, at the rate theory predicts, for smooth payoffs, and visibly struggles for the discontinuous binary payoff. You can drag the sliders below and watch it happen.</span></li>
+    </ol>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">01</span><h2>The problem</h2></div></header>
+    <div class="prose">
+      <p class="big">An option is a bet on where a price will be on a future date. Its fair price today depends on a random path that hasn't happened yet.</p>
+      <p>The remarkable claim of Black, Scholes and Merton is that this price does <em>not</em> depend on whether you expect the asset to go up or down. It depends only on how <em>volatile</em> the asset is. Understanding why that is true, and checking it numerically, is a compact tour of computational science: a stochastic model, a partial differential equation, a closed-form solution, and a discrete approximation whose convergence you can measure.</p>
+      <p>Then reality intrudes. Real contracts can be exercised early (American options), pay non-linear amounts (power options) or pay all or nothing (binary options). Real volatility is not constant; it clusters. Crypto markets trade around the clock. Each of those breaks a textbook assumption, and each needs a numerical answer.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">02</span><h2>Why it got personal</h2></div></header>
+    <div class="prose">
+      <p class="big">Stochastic processes was one of the courses I placed in the top three of at BIT Mesra. It was the first time randomness felt like something you compute with rather than just put up with.</p>
+      <p>At Capital Float I ran Monte Carlo simulations to stress-test an SME loan book against a 20% downturn, and I noticed I was trusting library functions I could not have written myself. That was uncomfortable. So I wrote the pricing engine from scratch, and then built a second, completely different method to check it, because two independent methods agreeing is the only kind of test I trust.</p>
+      <p>When I later started looking at crypto options, I needed that understanding. Markets trade 24/7, volatility is extreme, and the contracts on offer (short-dated binaries especially) are not the ones textbook examples cover.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">03</span><h2>Approach</h2></div></header>
+    <div class="prose">
+      <div class="pipe">
+        <div><b>model</b>SDE for the price</div>
+        <div class="on"><b>calculus</b>Itô's lemma</div>
+        <div><b>finance</b>Hedge away risk</div>
+        <div class="on"><b>PDE</b>Black–Scholes</div>
+        <div><b>closed form</b>N(d₁), N(d₂)</div>
+        <div class="on"><b>check</b>Binomial lattice</div>
+      </div>
+      <h3><span class="step-n">01</span>Closed form, from scratch</h3>
+      <p>European calls and puts with a continuous dividend yield, written directly from the formula rather than imported.</p>
+      <h3><span class="step-n">02</span>An independent numerical method</h3>
+      <p>A Cox–Ross–Rubinstein binomial lattice: the price moves up or down by fixed factors at each step, and the option is valued backwards from expiry. It makes no use of the closed form, so agreement between the two is real evidence.</p>
+      <h3><span class="step-n">03</span>Contracts the formula can't handle</h3>
+      <p><strong>American</strong> options, where at every node the holder may exercise early (the lattice takes the larger of exercising and continuing). <strong>Power</strong> calls, paying <span class="num">max(S<sup>p</sup> − K, 0)</span>, and their sensitivity to volatility, maturity and the power. <strong>Binary</strong> options, paying a fixed amount or nothing, priced both ways across volatility, maturity and spot.</p>
+      <h3><span class="step-n">04</span>Feed it real data</h3>
+      <p>For ETH binaries I pulled up to 90 days of hourly prices, estimated volatility from hourly log returns, and annualised it for a market that never closes (there is no weekend gap to correct for). Earlier, on Indian index returns, I fitted a GARCH(1,1) model to capture volatility clustering and computed its long-run volatility.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">04</span><h2>The mathematics, in plain words</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">1 · THE MODEL</div>
+        <div class="eq">$$dS_t = \mu\, S_t\, dt + \sigma\, S_t\, dW_t$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Over a tiny time step, the price drifts by a predictable percentage (μ) plus a random percentage shock whose size is set by volatility σ. <span class="num">W</span> is Brownian motion: pure, memoryless noise.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">2 · ITÔ'S LEMMA</div>
+        <div class="eq">$$dV = \Bigl(\frac{\partial V}{\partial t} + \mu S\frac{\partial V}{\partial S} + \tfrac12\sigma^2 S^2 \frac{\partial^2 V}{\partial S^2}\Bigr)dt \;+\; \sigma S\,\frac{\partial V}{\partial S}\,dW$$</div>
+        <div class="read"><span class="label">Read it as</span><span>The chain rule for random functions. The surprising extra term, ½σ²S²·∂²V/∂S², appears because <span class="num">(dW)² ≈ dt</span>: noise is so rough that curvature matters even over an instant.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">3 · HEDGE, AND THE RANDOMNESS CANCELS</div>
+        <div class="eq">$$\frac{\partial V}{\partial t} + \tfrac12\sigma^2 S^2\frac{\partial^2 V}{\partial S^2} + (r-q)\,S\,\frac{\partial V}{\partial S} - rV = 0$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Hold the option and short <span class="num">∂V/∂S</span> units of the asset: the <span class="num">dW</span> terms cancel exactly. A riskless portfolio must earn the risk-free rate r, and that gives this PDE. Notice μ has disappeared: the price doesn't depend on anyone's forecast.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">4 · THE SOLUTION</div>
+        <div class="eq">$$\begin{gathered} C = S e^{-qT} N(d_1) - K e^{-rT} N(d_2),\qquad d_{1,2} = \frac{\ln(S/K) + (r - q \pm \tfrac12\sigma^2)T}{\sigma\sqrt{T}}\\[6pt] C_{\text{binary}} = Q\, e^{-rT}\, N(d_2) \end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span><span class="num">N(d₂)</span> is the probability, in a world where every asset grows at the risk-free rate, that the option finishes in the money. A binary option is exactly that probability, discounted: the cleanest link between pricing and probability.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">5 · THE LATTICE</div>
+        <div class="eq">$$\begin{gathered}u = e^{\sigma\sqrt{\Delta t}},\qquad d = \frac1u,\qquad p = \frac{e^{(r-q)\Delta t} - d}{u - d}\\[8pt] V_{i,j} = \max\Bigl(\underbrace{\text{payoff}(S_{i,j})}_{\text{American only}},\;\; e^{-r\Delta t}\bigl[p\,V_{i+1,j+1} + (1-p)\,V_{i+1,j}\bigr]\Bigr)\end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Chop time into N steps. At each step the price goes up by u or down by d with "risk-neutral" probability p. Start at expiry, where the payoff is known, and walk backwards, averaging and discounting. For American options, compare with exercising right now at every node.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">6 · VOLATILITY THAT CLUSTERS</div>
+        <div class="eq">$$\begin{gathered}\sigma_t^2 = \omega + \alpha\,\varepsilon_{t-1}^2 + \beta\,\sigma_{t-1}^2,\qquad \bar\sigma^{\,2} = \frac{\omega}{1-\alpha-\beta}\\[6pt] \sigma_{\text{annual}} = \sigma_{\text{hourly}}\sqrt{24\times 365}\end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Today's variance is a floor, plus a reaction to yesterday's surprise, plus a memory of yesterday's variance. Calm follows calm and storms follow storms, and the process drifts back to a long-run level. For a 24/7 market, an hour's volatility scales by the square root of 8,760 hours.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">05</span><h2>Results, live</h2></div></header>
+    <div class="prose">
+      <p>The widget below is a direct port of the method. For each number of steps N, it builds the lattice, prices the contract and plots the result against the closed form. Try the binary option with a short maturity: the lattice price jumps around because the strike keeps falling between lattice nodes.</p>
+      <div class="widget" id="lattice">
+        <div class="w-head">
+          <span class="label">Binomial lattice vs Black–Scholes · S = 100, K = 105, r = 5%</span>
+          <div class="seg" role="group" aria-label="Contract">
+            <button class="tag on" data-o="call" aria-pressed="true">European call</button>
+            <button class="tag" data-o="binary" aria-pressed="false">Binary call</button>
+            <button class="tag" data-o="amput" aria-pressed="false">American put</button>
+          </div>
+        </div>
+        <div class="controls">
+          <label>Volatility σ <span class="v" id="o-sig">0.80</span><input type="range" id="i-sig" min="0.1" max="1.5" step="0.01" value="0.8"></label>
+          <label>Maturity (days) <span class="v" id="o-T">30</span><input type="range" id="i-T" min="1" max="365" step="1" value="30"></label>
+          <label>Max steps N <span class="v" id="o-N">200</span><input type="range" id="i-N" min="10" max="400" step="5" value="200"></label>
+        </div>
+        <canvas id="lattice-plot" aria-label="Plot of lattice price against number of steps, with the Black–Scholes price as a dashed line"></canvas>
+        <div class="readout">
+          <div><div class="v" id="r-bs">—</div><div class="k" id="r-bs-k">Black–Scholes (closed form)</div></div>
+          <div><div class="v" id="r-crr">—</div><div class="k" id="r-crr-k">Lattice at max N</div></div>
+          <div><div class="v" id="r-gap">—</div><div class="k" id="r-gap-k">Difference</div></div>
+        </div>
+      </div>
+      <ul>
+        <li><strong>European call:</strong> the lattice converges to the closed form with a characteristic odd–even zigzag, and the error shrinks roughly like 1/N.</li>
+        <li><strong>Binary call:</strong> the payoff jumps from 0 to 1 at the strike, so convergence is slower and erratic. Smooth payoffs are easy; discontinuities are where numerical methods earn their keep.</li>
+        <li><strong>American put:</strong> the lattice settles <em>above</em> the European Black–Scholes price. The gap is the value of the right to exercise early, which no closed form captures.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>What I learned</h2></div></header>
+    <div class="prose">
+      <ul>
+        <li><strong>Two methods beat one test suite.</strong> Comparing a closed form with an independent lattice caught mistakes that unit tests on either alone would have missed.</li>
+        <li><strong>Assumptions have prices.</strong> Constant volatility, no early exercise and smooth payoffs each simplify the maths. Relaxing any one of them sends you from formulas to numerics.</li>
+        <li><strong>The habit carried over.</strong> Validating against an independent method is exactly what I did years later with the finite-field search engine in <a href="../stark-proximity-gaps/">case study 01</a>.</li>
+        <li><strong>Next:</strong> Monte Carlo with variance reduction for path-dependent contracts, and finite-difference schemes for the PDE, to compare all three methods on accuracy per unit of compute.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">07</span><h2>References</h2></div></header>
+    <div>
+      <ol class="refs">
+        <li><span><b>F. Black, M. Scholes.</b> The Pricing of Options and Corporate Liabilities. Journal of Political Economy, 1973.</span></li>
+        <li><span><b>R. C. Merton.</b> Theory of Rational Option Pricing. Bell Journal of Economics and Management Science, 1973.<span class="how">Dividends, and why an American call on a non-dividend stock is never exercised early.</span></span></li>
+        <li><span><b>J. Cox, S. Ross, M. Rubinstein.</b> Option Pricing: A Simplified Approach. Journal of Financial Economics, 1979.<span class="how">The binomial lattice.</span></span></li>
+        <li><span><b>R. Engle.</b> Autoregressive Conditional Heteroscedasticity. Econometrica, 1982; <b>T. Bollerslev.</b> Generalized ARCH. Journal of Econometrics, 1986.<span class="how">Volatility that clusters.</span></span></li>
+        <li><span><b>S. Shreve.</b> Stochastic Calculus for Finance II: Continuous-Time Models. Springer, 2004.<span class="how">Itô's lemma and risk-neutral pricing, done carefully.</span></span></li>
+        <li><span><b>P. Glasserman.</b> Monte Carlo Methods in Financial Engineering. Springer, 2003.<span class="how">For the next step: simulation and variance reduction.</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <nav class="next-prev" aria-label="More case studies">
+    <a href="../signal-in-noise/"><span class="label">← 03 · Previous</span><div class="t">Signal at correlation 0.05</div></a>
+    <a href="../motor-saathi/"><span class="label">Next · 05 →</span><div class="t">Motor Saathi</div></a>
+  </nav>
+</main>
+
+<footer class="foot" style="padding-top:48px">
+  <div class="wrap">
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Arpit Kumar</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+  </div>
+</footer>
+
+<script>
+/* Binomial lattice vs Black–Scholes: an interactive check of convergence. */
+(() => {
+  const S = 100, K = 105, r = 0.05, q = 0;
+  const $ = id => document.getElementById(id);
+  const cv = $("lattice-plot");
+  let opt = "call", pending = false;
+
+  // complementary error function (Numerical Recipes erfcc, |rel err| < 1.2e-7)
+  function erfc(x) {
+    const z = Math.abs(x), t = 1 / (1 + 0.5 * z);
+    const r_ = t * Math.exp(-z * z - 1.26551223 + t * (1.00002368 + t * (0.37409196 + t * (0.09678418 + t * (-0.18628806 + t * (0.27886807 + t * (-1.13520398 + t * (1.48851587 + t * (-0.82215223 + t * 0.17087277)))))))));
+    return x >= 0 ? r_ : 2 - r_;
+  }
+  const N = x => 0.5 * erfc(-x / Math.SQRT2);
+
+  function bs(o, sig, T) {
+    const sT = sig * Math.sqrt(T);
+    const d1 = (Math.log(S / K) + (r - q + 0.5 * sig * sig) * T) / sT, d2 = d1 - sT;
+    if (o === "call") return S * Math.exp(-q * T) * N(d1) - K * Math.exp(-r * T) * N(d2);
+    if (o === "binary") return Math.exp(-r * T) * N(d2);
+    return K * Math.exp(-r * T) * N(-d2) - S * Math.exp(-q * T) * N(-d1); // European put
+  }
+
+  function lattice(o, sig, T, n) {
+    const dt = T / n, u = Math.exp(sig * Math.sqrt(dt)), d = 1 / u;
+    const p = (Math.exp((r - q) * dt) - d) / (u - d), disc = Math.exp(-r * dt);
+    const lnu = Math.log(u), v = new Float64Array(n + 1);
+    const pay = s => o === "call" ? Math.max(s - K, 0) : o === "binary" ? (s > K ? 1 : 0) : Math.max(K - s, 0);
+    for (let j = 0; j <= n; j++) v[j] = pay(S * Math.exp((2 * j - n) * lnu));
+    for (let i = n - 1; i >= 0; i--) {
+      for (let j = 0; j <= i; j++) {
+        let c = disc * (p * v[j + 1] + (1 - p) * v[j]);
+        if (o === "amput") { const ex = K - S * Math.exp((2 * j - i) * lnu); if (ex > c) c = ex; }
+        v[j] = c;
+      }
+    }
+    return v[0];
+  }
+
+  function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+
+  function draw() {
+    pending = false;
+    const sig = +$("i-sig").value, days = +$("i-T").value, nMax = +$("i-N").value, T = days / 365;
+    $("o-sig").textContent = sig.toFixed(2); $("o-T").textContent = days; $("o-N").textContent = nMax;
+    const ref = bs(opt, sig, T);
+    const xs = [], ys = [];
+    const step = nMax > 200 ? 2 : 1;
+    for (let n = 2; n <= nMax; n += step) { xs.push(n); ys.push(lattice(opt, sig, T, n)); }
+    const last = lattice(opt, sig, T, nMax);
+
+    const dpr = Math.min(2, window.devicePixelRatio || 1), W = cv.clientWidth, H = cv.clientHeight;
+    cv.width = W * dpr; cv.height = H * dpr;
+    const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H);
+    const fg = css("--fg"), mute = css("--mute"), link = css("--link"), rule = css("--rule-strong") || mute;
+    const pad = { l: 58, r: 16, t: 16, b: 30 };
+    // y-range: ignore the first few wild points so the convergence is visible
+    const tail = ys.slice(Math.min(6, ys.length - 1));
+    let lo = Math.min(ref, ...tail), hi = Math.max(ref, ...tail);
+    const span = Math.max(hi - lo, Math.abs(ref) * 0.002 + 1e-6); lo -= span * 0.12; hi += span * 0.12;
+    const X = n => pad.l + (n - 2) / Math.max(1, nMax - 2) * (W - pad.l - pad.r);
+    const Y = v => pad.t + (1 - (v - lo) / (hi - lo)) * (H - pad.t - pad.b);
+    g.font = "11px 'JetBrains Mono', monospace"; g.fillStyle = mute; g.strokeStyle = rule; g.lineWidth = 1;
+    for (let k = 0; k <= 4; k++) {
+      const v = lo + (hi - lo) * k / 4, y = Y(v);
+      g.globalAlpha = 0.35; g.beginPath(); g.moveTo(pad.l, y); g.lineTo(W - pad.r, y); g.stroke(); g.globalAlpha = 1;
+      g.fillText(v.toFixed(opt === "binary" ? 4 : 3), 4, y + 4);
+    }
+    g.fillText("N = 2", pad.l, H - 10); const lbl = "N = " + nMax; g.fillText(lbl, W - pad.r - g.measureText(lbl).width, H - 10);
+    // reference
+    g.setLineDash([5, 5]); g.strokeStyle = fg; g.beginPath(); g.moveTo(pad.l, Y(ref)); g.lineTo(W - pad.r, Y(ref)); g.stroke(); g.setLineDash([]);
+    // lattice
+    g.strokeStyle = link; g.lineWidth = 1.5; g.beginPath();
+    xs.forEach((n, i) => { const y = Math.max(pad.t - 6, Math.min(H - pad.b + 6, Y(ys[i]))); i ? g.lineTo(X(n), y) : g.moveTo(X(n), y); });
+    g.stroke();
+
+    const dp = opt === "binary" ? 4 : 3;
+    $("r-bs").textContent = ref.toFixed(dp + 1);
+    $("r-crr").textContent = last.toFixed(dp + 1);
+    $("r-bs-k").textContent = opt === "amput" ? "Black–Scholes, European put" : "Black–Scholes (closed form)";
+    $("r-crr-k").textContent = (opt === "amput" ? "American lattice" : "Lattice") + " at N = " + nMax;
+    $("r-gap").textContent = (last - ref >= 0 ? "+" : "") + (last - ref).toFixed(dp + 1);
+    $("r-gap-k").textContent = opt === "amput" ? "Early-exercise premium" : "Lattice error";
+  }
+  const schedule = () => { if (!pending) { pending = true; requestAnimationFrame(draw); } };
+  ["i-sig", "i-T", "i-N"].forEach(id => $(id).addEventListener("input", schedule));
+  document.querySelectorAll("#lattice .seg button").forEach(b => b.addEventListener("click", () => {
+    opt = b.dataset.o;
+    document.querySelectorAll("#lattice .seg button").forEach(x => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+    schedule();
+  }));
+  window.addEventListener("resize", schedule);
+  document.addEventListener("themechange", schedule);
+  schedule();
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="../../assets/js/dither.js"></script>
+<script defer src="../../assets/js/site.js"></script>
+</body>
+</html>
