@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Pricing Randomness · Arpit Kumar</title>
+<title>Pricing Randomness · Numerocracy</title>
 <meta name="description" content="From one stochastic differential equation to a price: Black–Scholes derived and implemented from scratch, cross-checked against a binomial lattice, extended to American, power and binary options, with GARCH volatility.">
 <meta name="theme-color" content="#0b0b1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
@@ -25,9 +25,10 @@
     <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
     <div class="nav-links label">
       <a href="../../#work">Work</a>
-      <a href="../../#methods" class="hide-sm">Methods</a>
+      <a href="../../#impact" class="hide-sm">Impact</a>
+      <a href="../../#writing">Writing</a>
       <a href="../../#log" class="hide-sm">Log</a>
-      <a href="../../#contact">Contact</a>
+      <a href="../../#about" class="hide-sm">About</a>
       <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
     </div>
   </div>
@@ -38,7 +39,7 @@
   <header class="cs-hero">
     <div class="tags"><span class="tag on">Stochastic calculus</span><span class="tag">Numerical methods</span><span class="tag">Volatility</span></div>
     <h1 class="display">Pricing randomness</h1>
-    <p class="dek">Most people meet Black–Scholes as a formula. I wanted to meet it as a consequence: <b>start from one stochastic differential equation, derive the price, then make a completely different numerical method agree with it,</b> and see exactly where and why they disagree.</p>
+    <p class="dek">Most people meet Black–Scholes as a formula. Here it is met as a consequence: <b>start from one stochastic differential equation, derive the price, then make a completely different numerical method agree with it,</b> and see exactly where and why they disagree.</p>
     <div class="cs-meta">
       <div><span class="label">When</span>2018 (GARCH) · 2024 (pricing)</div>
       <div><span class="label">Setting</span>Open-source notebooks, then live ETH data</div>
@@ -66,9 +67,9 @@
     <div class="label">In one minute</div>
     <ol>
       <li><b>Problem</b><span>What is the fair price today of a bet whose payoff depends on a random future, and how do you know your code computes it correctly?</span></li>
-      <li><b>Why me</b><span>Stochastic processes was one of my strongest courses. Later I used Monte Carlo at work but relied on library functions I could not have written. I wanted to own the theory end to end.</span></li>
       <li><b>Approach</b><span>Derive Black–Scholes from the SDE; build a binomial lattice independently; check one against the other; extend to American, power and binary options; estimate volatility from data and with GARCH.</span></li>
       <li><b>Result</b><span>The lattice converges to the closed form, at the rate theory predicts, for smooth payoffs, and visibly struggles for the discontinuous binary payoff. You can drag the sliders below and watch it happen.</span></li>
+      <li><b>Use</b><span>A binary option price is a market-implied probability, and the lattice prices contracts the formula cannot.</span></li>
     </ol>
   </section>
 
@@ -82,16 +83,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">02</span><h2>Why it got personal</h2></div></header>
-    <div class="prose">
-      <p class="big">Stochastic processes was one of the courses I placed in the top three of at BIT Mesra. It was the first time randomness felt like something you compute with rather than just put up with.</p>
-      <p>At Capital Float I ran Monte Carlo simulations to stress-test an SME loan book against a 20% downturn, and I noticed I was trusting library functions I could not have written myself. That was uncomfortable. So I wrote the pricing engine from scratch, and then built a second, completely different method to check it, because two independent methods agreeing is the only kind of test I trust.</p>
-      <p>When I later started looking at crypto options, I needed that understanding. Markets trade 24/7, volatility is extreme, and the contracts on offer (short-dated binaries especially) are not the ones textbook examples cover.</p>
-    </div>
-  </section>
-
-  <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">03</span><h2>Approach</h2></div></header>
+    <header><div class="sticky"><span class="n">02</span><h2>Approach</h2></div></header>
     <div class="prose">
       <div class="pipe">
         <div><b>model</b>SDE for the price</div>
@@ -108,12 +100,12 @@
       <h3><span class="step-n">03</span>Contracts the formula can't handle</h3>
       <p><strong>American</strong> options, where at every node the holder may exercise early (the lattice takes the larger of exercising and continuing). <strong>Power</strong> calls, paying <span class="num">max(S<sup>p</sup> − K, 0)</span>, and their sensitivity to volatility, maturity and the power. <strong>Binary</strong> options, paying a fixed amount or nothing, priced both ways across volatility, maturity and spot.</p>
       <h3><span class="step-n">04</span>Feed it real data</h3>
-      <p>For ETH binaries I pulled up to 90 days of hourly prices, estimated volatility from hourly log returns, and annualised it for a market that never closes (there is no weekend gap to correct for). Earlier, on Indian index returns, I fitted a GARCH(1,1) model to capture volatility clustering and computed its long-run volatility.</p>
+      <p>For ETH binaries, up to 90 days of hourly prices were pulled, estimated volatility from hourly log returns, and annualised it for a market that never closes (there is no weekend gap to correct for). Earlier, on Indian index returns, a GARCH(1,1) model was fitted to capture volatility clustering and computed its long-run volatility.</p>
     </div>
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>The mathematics, in plain words</h2></div></header>
+    <header><div class="sticky"><span class="n">03</span><h2>The mathematics, in plain words</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">1 · THE MODEL</div>
@@ -149,7 +141,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>Results, live</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Results, live</h2></div></header>
     <div class="prose">
       <p>The widget below is a direct port of the method. For each number of steps N, it builds the lattice, prices the contract and plots the result against the closed form. Try the binary option with a short maturity: the lattice price jumps around because the strike keeps falling between lattice nodes.</p>
       <div class="widget" id="lattice">
@@ -182,12 +174,29 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>What I learned</h2></div></header>
+    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">PRICES ARE PROBABILITIES IN DISGUISE</div>
+        <div class="eq">$$\mathbb{Q}(S_T > K) \;=\; e^{rT}\,C_{\text{binary}} \;=\; -\,e^{rT}\,\frac{\partial C}{\partial K}$$</div>
+        <div class="read"><span class="label">How it is used</span><span>A binary call's price, grown at the risk-free rate, is the market's risk-neutral probability that the asset ends above the strike. The same probability can be read off how fast ordinary call prices fall as the strike rises. In effect, option markets publish a forecast distribution every day.</span></div>
+      </div>
+      <ul>
+        <li><strong>Market-implied probabilities</strong>, for example the chance that ETH finishes above a given level by a given date.</li>
+        <li><strong>Hedging.</strong> The same model gives Δ = ∂V/∂S, the amount of the asset that offsets the option's risk.</li>
+        <li><strong>Exotic and early-exercise contracts.</strong> The lattice prices American and non-standard payoffs where no closed form exists.</li>
+        <li><strong>Forward-looking volatility.</strong> GARCH supplies a volatility input that reacts to recent shocks, instead of one historical average.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
         <li><strong>Two methods beat one test suite.</strong> Comparing a closed form with an independent lattice caught mistakes that unit tests on either alone would have missed.</li>
         <li><strong>Assumptions have prices.</strong> Constant volatility, no early exercise and smooth payoffs each simplify the maths. Relaxing any one of them sends you from formulas to numerics.</li>
-        <li><strong>The habit carried over.</strong> Validating against an independent method is exactly what I did years later with the finite-field search engine in <a href="../stark-proximity-gaps/">case study 01</a>.</li>
+        <li><strong>The habit carried over.</strong> Validating against an independent method is exactly what happened years later with the finite-field search engine in <a href="../stark-proximity-gaps/">case study 01</a>.</li>
         <li><strong>Next:</strong> Monte Carlo with variance reduction for path-dependent contracts, and finite-difference schemes for the PDE, to compare all three methods on accuracy per unit of compute.</li>
       </ul>
     </div>
@@ -215,7 +224,7 @@
 
 <footer class="foot" style="padding-top:48px">
   <div class="wrap">
-    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Arpit Kumar</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Numerocracy</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
   </div>
 </footer>
 

@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Reading the Order Book · Arpit Kumar</title>
+<title>Reading the Order Book · Numerocracy</title>
 <meta name="description" content="A stateful GRU that predicts short-term price moves from limit-order-book streams, one tick at a time, within a budget of about 91 microseconds of one CPU core per prediction.">
 <meta name="theme-color" content="#0b0b1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
@@ -21,9 +21,10 @@
     <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
     <div class="nav-links label">
       <a href="../../#work">Work</a>
-      <a href="../../#methods" class="hide-sm">Methods</a>
+      <a href="../../#impact" class="hide-sm">Impact</a>
+      <a href="../../#writing">Writing</a>
       <a href="../../#log" class="hide-sm">Log</a>
-      <a href="../../#contact">Contact</a>
+      <a href="../../#about" class="hide-sm">About</a>
       <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
     </div>
   </div>
@@ -34,10 +35,10 @@
   <header class="cs-hero">
     <div class="tags"><span class="tag on">Sequence models</span><span class="tag">Market microstructure</span><span class="tag">Real-time inference</span></div>
     <h1 class="display">Reading the order book</h1>
-    <p class="dek">A limit order book is a market's live list of buy and sell orders. I built a model that reads it one tick at a time and predicts where the price is about to move, <b>with about 91 microseconds of a single CPU core for each prediction.</b></p>
+    <p class="dek">A limit order book is a market's live list of buy and sell orders. This entry builds a model that reads it one tick at a time and predicts where the price is about to move, <b>with about 91 microseconds of a single CPU core for each prediction.</b></p>
     <div class="cs-meta">
-      <div><span class="label">When</span>November 2026</div>
-      <div><span class="label">Setting</span>Wunder Fund "Alpha Connectome" (practice run after the deadline)</div>
+      <div><span class="label">Competition</span>Wunder Fund "Alpha Connectome", Nov 2026</div>
+      <div><span class="label">Standing</span>Practice run after the deadline: scored with the organisers' metric, not ranked</div>
       <div><span class="label">Tools</span>PyTorch on Apple GPU, ONNX Runtime, Parquet</div>
       <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/orderbook-gru-connectome" target="_blank" rel="noopener">orderbook-gru-connectome ↗</a></div>
     </div>
@@ -54,7 +55,7 @@
   <div class="glance">
     <div><div class="v">0.660</div><div class="k">score on the full validation set: 1,873 sequences, 37.5M rows (official baseline 0.617)</div></div>
     <div><div class="v">26.9<small>µs</small></div><div class="k">per prediction on one core, against a budget of about 91 µs</div></div>
-    <div><div class="v">46→15</div><div class="k">graph operations, after I hand-built the inference graph</div></div>
+    <div><div class="v">46→15</div><div class="k">graph operations, after hand-building the inference graph</div></div>
     <div><div class="v">1<small>epoch</small></div><div class="k">about 20 minutes on a laptop GPU; validation was still rising</div></div>
   </div>
 
@@ -62,9 +63,9 @@
     <div class="label">In one minute</div>
     <ol>
       <li><b>Problem</b><span>Predict the next move of a price from 112 order-book numbers, one snapshot at a time, never seeing the future, 39.4 million times in 60 minutes on one CPU core.</span></li>
-      <li><b>Why me</b><span>At J.P. Morgan "high frequency" meant daily data. I wanted to work at the other end of the time axis, where compute is the constraint, not data.</span></li>
       <li><b>Approach</b><span>Study the data first; feed the model changes, not just levels; use a recurrent network with a small memory; train it directly on the grading formula; hand-build the inference graph for speed.</span></li>
       <li><b>Result</b><span>0.660 against the official baseline's 0.617, within the speed budget. Scored with the organisers' own metric code on their labelled validation set; not a leaderboard entry.</span></li>
+      <li><b>Use</b><span>A sub-30 µs short-horizon signal that a trading system can act on before the next tick, for example to lean its quotes.</span></li>
     </ol>
   </section>
 
@@ -84,18 +85,9 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">02</span><h2>Why it got personal</h2></div></header>
+    <header><div class="sticky"><span class="n">02</span><h2>Approach</h2></div></header>
     <div class="prose">
-      <p class="big">My first quant job was building high-frequency macro indices at J.P. Morgan. There, "high frequency" meant daily.</p>
-      <p>I always wondered what the other end of the time axis looked like: thousands of updates a second, where a model must answer before the next tick arrives, and where the binding constraint is compute, not data. In finance and in science, the models that matter most are often the ones that have to run in real time on modest hardware.</p>
-      <p>I found the Alpha Connectome after submissions had closed. I built the full solution anyway, as practice for the next round, because the question was the point: how much of a market's next move is already written in its order book? Every number on this page comes from the organisers' own scoring code, run on their labelled validation data.</p>
-    </div>
-  </section>
-
-  <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">03</span><h2>Approach</h2></div></header>
-    <div class="prose">
-      <p>Five decisions made the difference. The first was not to model at all until I had looked at the data.</p>
+      <p>Five decisions made the difference. The first was not to model at all until the data had been studied.</p>
       <div class="pipe">
         <div><b>t</b>Snapshot (112)</div>
         <div><b>+</b>Change since t−1</div>
@@ -122,12 +114,12 @@
       <h3><span class="step-n">04</span>Train on the score itself, the way it will run</h3>
       <p>The loss is the negative of the competition metric, computed on each batch, so the model is optimised for exactly what is graded. Sequences are fed start to finish in chunks of 1,000 ticks, with the memory handed from chunk to chunk (truncated back-propagation through time), so training never sees a situation the live system won't. Data streams straight from Parquet: the training file alone is 29 GB.</p>
       <h3><span class="step-n">05</span>Make it fast by hand-building the graph</h3>
-      <p>With one row at a time, arithmetic is cheap and <strong>each operation's fixed overhead dominates</strong>. PyTorch's standard exporter gave 46 operations and 36.6 µs per row, 80% slower than the baseline. I wrote the ONNX graph by hand instead: preprocessing as five primitive ops, two native GRU ops wired state-to-state with no reshapes, and a two-layer head. Result: 15 operations and 26.9 µs, with outputs matching PyTorch to 1e−6.</p>
+      <p>With one row at a time, arithmetic is cheap and <strong>each operation's fixed overhead dominates</strong>. PyTorch's standard exporter gave 46 operations and 36.6 µs per row, 80% slower than the baseline. So the ONNX graph was written by hand instead: preprocessing as five primitive ops, two native GRU ops wired state-to-state with no reshapes, and a two-layer head. Result: 15 operations and 26.9 µs, with outputs matching PyTorch to 1e−6.</p>
     </div>
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>The mathematics, in plain words</h2></div></header>
+    <header><div class="sticky"><span class="n">03</span><h2>The mathematics, in plain words</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">THE GATED RECURRENT UNIT</div>
@@ -153,8 +145,13 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Results</h2></div></header>
     <div class="prose">
+      <div class="standing">
+        <div class="s-head"><span class="label">Standing</span><span class="label">Organisers' validation set</span></div>
+        <div class="s-grid"><div><div class="v">+7%</div><div class="k">0.660 vs the official baseline's 0.617</div></div><div><div class="v">26.9 µs</div><div class="k">per prediction, inside the ~91 µs budget</div></div><div><div class="v">0.670–0.678</div><div class="k">top ~35 public-board teams (test set)</div></div></div>
+        <div class="s-note">Built after submissions closed, so it carries no leaderboard rank. The public board scores a different (test) set, so the comparison is indicative only.</div>
+      </div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>Model</th><th class="n">Validation, first 400 seqs</th><th class="n">Validation, all 1,873 seqs</th></tr></thead>
         <tbody>
@@ -181,17 +178,34 @@
         </svg>
         <figcaption>Microseconds per prediction, measured single-threaded with ONNX Runtime on an Apple M4. The full 39.4M-row test set runs in about 18 minutes on that machine.</figcaption>
       </figure>
-      <p>I also scored the packaged submission <strong>row by row through the platform's own interface</strong> on the first 40 validation sequences (0.697), to confirm the exported graph behaves like the trained model. Validation was still climbing when I stopped at one epoch.</p>
+      <p>The packaged submission was also scored <strong>row by row through the platform's own interface</strong> on the first 40 validation sequences (0.697), to confirm the exported graph behaves like the trained model. Validation was still climbing when training stopped at one epoch.</p>
     </div>
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>What I learned</h2></div></header>
+    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">EXAMPLE USE: LEANING THE QUOTES</div>
+        <div class="eq">$$p^{\text{bid}}_t = m_t - \tfrac{s}{2} + \kappa\,\hat y_t,\qquad p^{\text{ask}}_t = m_t + \tfrac{s}{2} + \kappa\,\hat y_t$$</div>
+        <div class="read"><span class="label">How it is used</span><span>A market maker centres its quotes on the mid-price m with spread s. Shifting both quotes by κ times the predicted move leans them in the expected direction: buy a little more eagerly before a rise, sell more eagerly before a fall. A prediction is only useful if it arrives before the next tick, which is why 26.9 µs mattered as much as the score.</span></div>
+      </div>
+      <ul>
+        <li><strong>Changes carry the information, not levels.</strong> Feeding tick-to-tick differences helped most, consistent with order-flow-imbalance results: what just happened predicts what happens next.</li>
+        <li><strong>The two targets share one driver.</strong> Their −0.77 correlation is why one network with two outputs is enough.</li>
+        <li><strong>The useful horizon is short.</strong> Target memory fades by about 1,000 ticks, so a small recurrent state suffices.</li>
+        <li><strong>Engineering decides deployability.</strong> Cutting graph operations, not shrinking the model, brought latency inside the budget.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
-        <li><strong>Under a real-time budget the bottleneck moves.</strong> It was per-operation overhead, not FLOPs. Measuring before optimising saved me from shrinking the wrong thing.</li>
+        <li><strong>Under a real-time budget the bottleneck moves.</strong> It was per-operation overhead, not FLOPs. Measuring before optimising avoided shrinking the wrong thing.</li>
         <li><strong>Train the way it runs.</strong> Matching training to deployment (full sequences, carried state, the exact metric) bought more than architecture tweaks.</li>
-        <li><strong>Honest scoping matters.</strong> This was a practice run after the deadline; I report it as one.</li>
+        <li><strong>Honest scoping matters.</strong> This was a practice run after the deadline, and it is reported as one.</li>
         <li><strong>Next:</strong> finish the planned four epochs with a cosine schedule; retrain on train + validation; train on random 4,000-tick windows for roughly 4× larger batches; average two seeds inside one graph if the budget allows; check robustness on held-out training sequences.</li>
       </ul>
     </div>
@@ -219,7 +233,7 @@
 
 <footer class="foot" style="padding-top:48px">
   <div class="wrap">
-    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Arpit Kumar</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Numerocracy</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
   </div>
 </footer>
 

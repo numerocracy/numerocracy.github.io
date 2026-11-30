@@ -5,19 +5,22 @@ A static site (plain HTML, CSS and JavaScript, no build step), made for the Digi
 ## Structure
 
 ```
-index.html                         homepage: statement, work, methods matrix, institutions, log, path, contact
-work/stark-proximity-gaps/         01  Where STARK proofs break (coding theory, finite fields, Lean)
-work/order-book-gru/               02  Reading the order book (GRU, real-time inference)
+index.html                         Numerocracy: work, methods, impact, writing, log, about
+work/stark-proximity-gaps/         01  Where STARK proofs break (provably.fast / Bunker)
+work/order-book-gru/               02  Reading the order book (Wunder Fund Alpha Connectome)
 work/signal-in-noise/              03  Signal at correlation 0.05 (AlphaNova, CrunchDAO)
 work/pricing-randomness/           04  Pricing randomness (Black–Scholes, lattice widget, GARCH)
-work/motor-saathi/                 05  Motor Saathi (multilingual voice agent)
+work/motor-saathi/                 05  Motor Saathi (Build for Bharat, Round 2)
+writing/circle/                    Circle thesis, rendered on-site from thesis.md
+writing/read/?d=<slug>             PDF reader for research notes in writing/pdf/
 assets/css/site.css                design system: ink / paper / signal-blue; Oswald, Mona Sans, JetBrains Mono
-assets/js/dither.js                every image is a live simulation, Bayer-dithered (OU ensemble, roots of unity, order book, ...)
+assets/js/dither.js                every image is a live simulation, Bayer-dithered
 assets/js/site.js                  theme toggle, scroll reveal, log filters, KaTeX
-404.html, .nojekyll                GitHub Pages plumbing
 ```
 
-Each case study follows the same template: **Problem → Why it got personal → Approach → The mathematics, in plain words → Results → What I learned → References.**
+Each case study follows the same template: **Problem → Approach → The mathematics, in plain words → Results (with a Standing panel) → What it's useful for → Learnings → References.**
+
+To add a research note: drop `writing/pdf/<slug>.pdf`, add an entry to `DOCS` in `writing/read/index.html`, and link `writing/read/?d=<slug>` from the homepage.
 
 ## Preview locally
 

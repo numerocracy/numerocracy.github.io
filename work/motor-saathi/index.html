@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Motor Saathi · Arpit Kumar</title>
+<title>Motor Saathi · Numerocracy</title>
 <meta name="description" content="A voice agent that lets Indian farmers run their irrigation pump by speaking Hindi, Marathi, English or a mix: an on-device parser, a confirm-before-acting dialog machine and box-level safety cutoffs.">
 <meta name="theme-color" content="#0b0b1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
@@ -31,9 +31,10 @@
     <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
     <div class="nav-links label">
       <a href="../../#work">Work</a>
-      <a href="../../#methods" class="hide-sm">Methods</a>
+      <a href="../../#impact" class="hide-sm">Impact</a>
+      <a href="../../#writing">Writing</a>
       <a href="../../#log" class="hide-sm">Log</a>
-      <a href="../../#contact">Contact</a>
+      <a href="../../#about" class="hide-sm">About</a>
       <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
     </div>
   </div>
@@ -46,8 +47,8 @@
     <h1 class="display">Motor Saathi</h1>
     <p class="dek">On many Indian farms, grid power for irrigation arrives on a schedule the farmer doesn't control, often in the middle of the night. <b>Motor Saathi calls the farmer when power arrives and runs the pump on a spoken instruction</b> in Hindi, Marathi, English, or the mix people actually speak.</p>
     <div class="cs-meta">
-      <div><span class="label">When</span>November 2026</div>
-      <div><span class="label">Setting</span>Build for Bharat (Wispr Flow × Scaler), Round 2 · Livelihoods</div>
+      <div><span class="label">Competition</span>Build for Bharat (Wispr Flow × Scaler), Nov 2026</div>
+      <div><span class="label">Standing</span>Round 2 entry · theme: livelihoods and small business</div>
       <div><span class="label">Tools</span>Node.js, browser speech APIs, on-device parser, Docker</div>
       <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/motor-saathi" target="_blank" rel="noopener">motor-saathi ↗</a></div>
     </div>
@@ -72,9 +73,9 @@
     <div class="label">In one minute</div>
     <ol>
       <li><b>Problem</b><span>Power arrives at the farm at night; the pump is a walk away in the dark; a motor run dry or on a dropped phase can burn out. Instructions are naturally spoken, code-mixed and full of fractions like "one and a half hours".</span></li>
-      <li><b>Why me</b><span>I spent three years measuring rural India from dashboards in Delhi. This was a chance to build for one farmer instead of measuring many.</span></li>
       <li><b>Approach</b><span>An on-device parser for durations, times and stop conditions; a dialog state machine that always reads the plan back before acting; safety cutoffs in the pump box itself; tests for every path.</span></li>
       <li><b>Result</b><span>A working end-to-end demo: power arrives, the phone rings, the farmer speaks, the motor runs, faults are handled and explained. It runs with no API key.</span></li>
+      <li><b>Use</b><span>Each spoken instruction becomes a structured energy and water budget, plus a safety record.</span></li>
     </ol>
   </section>
 
@@ -93,16 +94,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">02</span><h2>Why it got personal</h2></div></header>
-    <div class="prose">
-      <p class="big">For three years in government, I worked on India's Aspirational Districts Programme, 112 of the country's least-developed districts, and mapped a $28 billion AgriTech opportunity, shortlisting 32 start-ups for government grants.</p>
-      <p>Almost all of that work happened in spreadsheets and dashboards in Delhi. What stayed with me were the small physical frictions that never show up in a dashboard, like a farmer's walk to a pump house in the dark because that is when the power came.</p>
-      <p>A hackathon on livelihoods was a chance to build something for one of those farmers instead of measuring them, and to take the language problem seriously rather than assume everyone will speak to software in English.</p>
-    </div>
-  </section>
-
-  <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">03</span><h2>Approach</h2></div></header>
+    <header><div class="sticky"><span class="n">02</span><h2>Approach</h2></div></header>
     <div class="prose">
       <div class="pipe">
         <div><b>mic</b>Speech recognition (hi · mr · en)</div>
@@ -124,7 +116,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>The logic, in plain words</h2></div></header>
+    <header><div class="sticky"><span class="n">03</span><h2>The logic, in plain words</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">1 · HOW FARMERS SAY DURATIONS</div>
@@ -145,8 +137,13 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Results</h2></div></header>
     <div class="prose">
+      <div class="standing">
+        <div class="s-head"><span class="label">Standing</span><span class="label">Build for Bharat</span></div>
+        <div class="s-grid"><div><div class="v">Round 2</div><div class="k">Wispr Flow × Scaler hackathon</div></div><div><div class="v">38</div><div class="k">automated tests passing</div></div><div><div class="v">0</div><div class="k">API keys needed to run</div></div></div>
+        
+      </div>
       <p>A complete, runnable system: <code>docker compose up</code>, open the page in Chrome or Edge, press <em>Power arrives</em>, and talk.</p>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>Event</th><th>Farmer says</th><th>Saathi does</th></tr></thead>
@@ -163,7 +160,23 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>What I learned</h2></div></header>
+    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">FROM A SENTENCE TO AN ENERGY BUDGET</div>
+        <div class="eq">$$E = P\cdot d,\qquad V = Q\cdot d,\qquad 3.7\ \text{kW}\times 1.5\ \text{h}\;\approx\;5.6\ \text{kWh}$$</div>
+        <div class="read"><span class="label">How it is used</span><span>Once "डेढ़ घंटा" is parsed into d = 1.5 hours, every run has an energy cost (pump power × time) and a water volume (flow rate × time). A typical 5 HP (3.7 kW) farm pump running for an hour and a half uses about 5.6 kWh.</span></div>
+      </div>
+      <ul>
+        <li><strong>Irrigation records.</strong> Structured instructions (action, duration, condition, language) could build a farm-level record of energy and water use.</li>
+        <li><strong>Evidence on supply quality.</strong> Phase drops and dry-well stops, logged with times, would document grid reliability for utilities and planners.</li>
+        <li><strong>A reusable pattern.</strong> Parse on the device, read back before acting, keep safety in hardware: this carries over to other voice-controlled equipment for people who don't use apps.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
         <li><strong>In low-resource language work, numbers and time are the hard part.</strong> Intents were easy; "पौने तीन बजे" (2:45) was not.</li>
@@ -193,7 +206,7 @@
 
 <footer class="foot" style="padding-top:48px">
   <div class="wrap">
-    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Arpit Kumar</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Numerocracy</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
   </div>
 </footer>
 

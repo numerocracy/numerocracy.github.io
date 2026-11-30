@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Signal at Correlation 0.05 · Arpit Kumar</title>
+<title>Signal at Correlation 0.05 · Numerocracy</title>
 <meta name="description" content="Two forecasting tournaments where the honest correlation is about 0.05: reverse-engineering targets, economically motivated signals, a rebuilt overfitting test, walk-forward validation and documented negative results.">
 <meta name="theme-color" content="#0b0b1d">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
@@ -21,9 +21,10 @@
     <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
     <div class="nav-links label">
       <a href="../../#work">Work</a>
-      <a href="../../#methods" class="hide-sm">Methods</a>
+      <a href="../../#impact" class="hide-sm">Impact</a>
+      <a href="../../#writing">Writing</a>
       <a href="../../#log" class="hide-sm">Log</a>
-      <a href="../../#contact">Contact</a>
+      <a href="../../#about" class="hide-sm">About</a>
       <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
     </div>
   </div>
@@ -34,12 +35,12 @@
   <header class="cs-hero">
     <div class="tags"><span class="tag on">Statistical inference</span><span class="tag">Overfitting</span><span class="tag">Ensembles</span><span class="tag">Cross-sectional finance</span></div>
     <h1 class="display">Signal at correlation 0.05</h1>
-    <p class="dek">In market forecasting, a genuinely good prediction correlates with the outcome at about 0.05. At that signal-to-noise ratio, <b>almost every pattern you find is a mirage.</b> Two tournaments in November 2026 taught me how to show that an edge is real before trusting it.</p>
+    <p class="dek">In market forecasting, a genuinely good prediction correlates with the outcome at about 0.05. At that signal-to-noise ratio, <b>almost every pattern you find is a mirage.</b> Two tournaments in November 2026, one question: how do you show that an edge is real before trusting it?</p>
     <div class="cs-meta">
-      <div><span class="label">When</span>November 2026</div>
-      <div><span class="label">Setting</span>AlphaNova Biweekly (Season 2, Cycle 1) · CrunchDAO DataCrunch #2</div>
+      <div><span class="label">Competition</span>AlphaNova Biweekly (S2 C1) · CrunchDAO DataCrunch #2, Nov 2026</div>
+      <div><span class="label">Standing</span>AlphaNova live scoring runs to 1 Jan 2027 · CrunchDAO walk-forward Sharpe 1.46</div>
       <div><span class="label">Tools</span>NumPy, pandas, LightGBM, ridge regression</div>
-      <div><span class="label">Discipline</span>Causal, deterministic, walk-forward; every experiment logged in order (80+ scripts)</div>
+      <div><span class="label">Discipline</span>Causal, deterministic, walk-forward; 80+ experiments logged in order</div>
     </div>
   </header>
 </div>
@@ -55,16 +56,16 @@
     <div><div class="v">0.0477</div><div class="k">mean correlation per period, walk-forward (CrunchDAO ensemble)</div></div>
     <div><div class="v">1.46</div><div class="k">Sharpe ratio of that correlation; positive in 92% of held-out periods</div></div>
     <div><div class="v">3</div><div class="k">AlphaNova signals, pairwise correlation at most 0.38 (the rule allows 0.5)</div></div>
-    <div><div class="v">30</div><div class="k">shuffled-data "null worlds" per check in my rebuilt overfitting test</div></div>
+    <div><div class="v">30</div><div class="k">shuffled-data "null worlds" per check in the rebuilt overfitting test</div></div>
   </div>
 
   <section class="tldr" aria-label="Summary">
     <div class="label">In one minute</div>
     <ol>
       <li><b>Problem</b><span>Rank anonymous assets by their future returns when almost all of the variation is noise, and be scored on data you have never seen.</span></li>
-      <li><b>Why me</b><span>Deciding whether a pattern is real or a story is my day job in investing. These tournaments make that question brutal and quantitative.</span></li>
-      <li><b>Approach</b><span>Reverse-engineer the target; start from economic intuition (short-term reversal); pay for trading costs; rebuild the organiser's overfitting test on my own machine; validate walk-forward with a gap; blend models of different families.</span></li>
-      <li><b>Result</b><span>CrunchDAO: correlation 0.0477, Sharpe 1.46, 92% of periods positive. AlphaNova: my first signal was rejected as overfit; I reproduced the rejection, hardened the signal, and wrote up a learned model that failed as a negative result.</span></li>
+      <li><b>Approach</b><span>Reverse-engineer the target; start from economic intuition (short-term reversal); pay for trading costs; rebuild the organiser's overfitting test locally; validate walk-forward with a gap; blend models of different families.</span></li>
+      <li><b>Result</b><span>CrunchDAO: correlation 0.0477, Sharpe 1.46, 92% of periods positive. AlphaNova: the first signal was rejected as overfit; the rejection was reproduced, the signal hardened, and a learned model that failed was written up as a negative result.</span></li>
+      <li><b>Use</b><span>Three weakly correlated signals combine into a stronger portfolio, and the rebuilt overfitting gate is a reusable test for any strategy.</span></li>
     </ol>
   </section>
 
@@ -79,36 +80,27 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">02</span><h2>Why it got personal</h2></div></header>
-    <div class="prose">
-      <p class="big">For most of my career, the question I was paid to answer was: is this pattern real, or is it a story?</p>
-      <p>Is a start-up's growth curve a trend or a lucky quarter? Is a macro indicator a genuine lead or a coincidence? In investing you rarely get a clean answer. Tournaments like these give one: you commit your model, and the future scores it.</p>
-      <p>The first thing the future told me was that I was wrong. My best AlphaNova signal, with no fitted parameters at all, was rejected by the organiser's gate as "overfitted". That rejection is why this project exists. I needed to understand exactly what the gate saw that I didn't, so I rebuilt it.</p>
-    </div>
-  </section>
-
-  <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">03</span><h2>Approach</h2></div></header>
+    <header><div class="sticky"><span class="n">02</span><h2>Approach</h2></div></header>
     <div class="prose">
       <h3><span class="step-n">01</span>Find out what is actually being predicted</h3>
       <p>The AlphaNova target turned out to be close to the next 120 hours of returns, ranked across assets (correlation 0.92, peaking exactly at 120 h). Features 1–4 were close to trailing 24-hour returns, and Feature 2 was Feature 1 shifted by one hour (correlation 0.999). Knowing this turned guesswork into a well-posed problem.</p>
       <h3><span class="step-n">02</span>Start from economics, not from search</h3>
       <p>The strongest effect was <strong>short-term reversal</strong>: assets that rose most over the last 24 hours tended to lag over the next few days (information coefficient +0.044, positive in 74% of months). A calendar check showed a regime change: early history was momentum, the last two years reversal, in every file.</p>
       <h3><span class="step-n">03</span>Trade as if it costs money, because it does</h3>
-      <p>Reversal is noisy when the whole market lurches, so I gave calm hours more weight (+25% Sharpe in all three thirds of history). The edge decays within hours, so execution matters: a "no-trade band" (only trade when the target position moves enough) beat plain smoothing after costs.</p>
+      <p>Reversal is noisy when the whole market lurches, so calm hours get more weight (+25% Sharpe in all three thirds of history). The edge decays within hours, so execution matters: a "no-trade band" (only trade when the target position moves enough) beat plain smoothing after costs.</p>
       <h3><span class="step-n">04</span>Rebuild the referee</h3>
-      <p>After the rejection I built a local copy of the overfitting gate: shuffle the rows to destroy real structure, rebuild the target, retrain, and compare the in-sample Sharpe to 30 such null worlds. It reproduced the rejection and explained it. A rule with no fitted parameters earns about zero in-sample over the <em>full</em> history, because the early years were momentum, so it cannot beat the shuffled nulls. I then built a ladder of hardened versions that raise genuine in-sample fit at a small out-of-sample cost.</p>
+      <p>After the rejection, a local copy of the overfitting gate was built: shuffle the rows to destroy real structure, rebuild the target, retrain, and compare the in-sample Sharpe to 30 such null worlds. It reproduced the rejection and explained it. A rule with no fitted parameters earns about zero in-sample over the <em>full</em> history, because the early years were momentum, so it cannot beat the shuffled nulls. A ladder of hardened versions followed, that raise genuine in-sample fit at a small out-of-sample cost.</p>
       <h3><span class="step-n">05</span>Diversify on purpose</h3>
-      <p>Because a signal only counts if it is uncorrelated with better ones, I designed three different signals: reversal with calm-hour weighting (A); low volume level and surprise plus low volatility (B); and multi-day reversal tilted to high-volatility assets (C). Their correlation with A is 0.32 and 0.38, and with each other −0.35.</p>
+      <p>Because a signal only counts if it is uncorrelated with better ones, three deliberately different signals were designed: reversal with calm-hour weighting (A); low volume level and surprise plus low volatility (B); and multi-day reversal tilted to high-volatility assets (C). Their correlation with A is 0.32 and 0.38, and with each other −0.35.</p>
       <h3><span class="step-n">06</span>CrunchDAO: an ensemble built for a fat-tailed target</h3>
-      <p>Three different learners, each standardised within the period and then blended: gradient-boosted regression on the raw target; an "up minus down" model, P(top tail) − P(bottom tail), from two classifiers; and a heavily regularised ridge regression for a stable linear view. Every boosted model is trained twice, on even and on odd periods, and averaged, to use all of history while reducing variance. I deliberately did <em>not</em> rank-transform the output: the score is a correlation against a fat-tailed target, so keeping the tails scores better.</p>
+      <p>Three different learners, each standardised within the period and then blended: gradient-boosted regression on the raw target; an "up minus down" model, P(top tail) − P(bottom tail), from two classifiers; and a heavily regularised ridge regression for a stable linear view. Every boosted model is trained twice, on even and on odd periods, and averaged, to use all of history while reducing variance. The output is deliberately <em>not</em> rank-transformed: the score is a correlation against a fat-tailed target, so keeping the tails scores better.</p>
       <h3><span class="step-n">07</span>Learn from the people who won</h3>
-      <p>I studied published solutions from top finishers in related tournaments and took their modelling ideas (feature-subset bagging, adding one model from a different family) but not their settings. Each idea had to beat the blended baseline on both mean and Sharpe, with feature selection nested inside each validation fold to avoid fooling myself.</p>
+      <p>Published solutions from top finishers in related tournaments were studied for their modelling ideas (feature-subset bagging, adding one model from a different family) but not their settings. Each idea had to beat the blended baseline on both mean and Sharpe, with feature selection nested inside each validation fold to avoid self-deception.</p>
     </div>
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>The mathematics, in plain words</h2></div></header>
+    <header><div class="sticky"><span class="n">03</span><h2>The mathematics, in plain words</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">WHY 0.05 IS WORTH FIGHTING FOR</div>
@@ -123,19 +115,24 @@
       <div class="eq-block">
         <div class="eq-name">THE NULL WORLD TEST</div>
         <div class="eq">$$z = \frac{S_{\text{obs}} - \operatorname{mean}\bigl(S^{(1)}_{\text{null}},\dots,S^{(30)}_{\text{null}}\bigr)}{\operatorname{sd}\bigl(S^{(1)}_{\text{null}},\dots,S^{(30)}_{\text{null}}\bigr)}$$</div>
-        <div class="read"><span class="label">Read it as</span><span>Run the entire pipeline on 30 versions of the data where all real structure has been destroyed by shuffling. If it "finds" a Sharpe as high as mine in those, my Sharpe is not evidence of anything. A large z means the model has found something that shuffling cannot produce.</span></div>
+        <div class="read"><span class="label">Read it as</span><span>Run the entire pipeline on 30 versions of the data where all real structure has been destroyed by shuffling. If it "finds" a Sharpe as high as the real one in those, the real Sharpe is not evidence of anything. A large z means the model has found something that shuffling cannot produce.</span></div>
       </div>
       <div class="eq-block">
         <div class="eq-name">WALK-FORWARD WITH A GAP</div>
         <div class="eq">$$\text{train on } \{m : m \lt t - 4\},\ \ \text{test on } t,\qquad \text{Sharpe} = \frac{\operatorname{mean}_t\,\rho_t}{\operatorname{sd}_t\,\rho_t}$$</div>
-        <div class="read"><span class="label">Read it as</span><span>The model never sees the future, or even its neighbourhood. A four-period embargo stops information leaking through overlapping targets. Consistency across periods matters as much as the average, so I report the Sharpe of the per-period correlation, not just the mean.</span></div>
+        <div class="read"><span class="label">Read it as</span><span>The model never sees the future, or even its neighbourhood. A four-period embargo stops information leaking through overlapping targets. Consistency across periods matters as much as the average, so the Sharpe of the per-period correlation is reported, not just the mean.</span></div>
       </div>
     </div>
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Results</h2></div></header>
     <div class="prose">
+      <div class="standing">
+        <div class="s-head"><span class="label">Standing</span><span class="label">Benchmarks</span></div>
+        <div class="s-grid"><div><div class="v">0.0275</div><div class="k">AlphaNova signal A, local walk-forward Sharpe</div></div><div><div class="v">0.0116</div><div class="k">top signal on the public board, 16 Nov</div></div><div><div class="v">1.46</div><div class="k">CrunchDAO Sharpe of per-period correlation</div></div></div>
+        <div class="s-note">AlphaNova's live evaluation runs from 1 December 2026 to 1 January 2027, so final ranks are not out yet. The public board also scores data participants never see, so the comparison is indicative only.</div>
+      </div>
       <h3>CrunchDAO DataCrunch #2</h3>
       <p>Walk-forward over periods 601–781, three folds, four-period embargo: <strong>mean per-period correlation 0.0477, Sharpe 1.46, positive in 92% of periods.</strong></p>
       <h3>AlphaNova: three uncorrelated signals</h3>
@@ -158,17 +155,34 @@
         </tbody>
       </table></div>
       <h3>A negative result, kept on purpose</h3>
-      <p>A learned gradient-boosting model with about 30 ranked features and six market-state inputs did well in the early two-thirds of each file (IC ≈ +0.03) and collapsed in the most recent third (IC ≈ +0.005, negative in two files). It had fitted structure from eras that no longer exist, and trading costs finished it off. Recency weighting made it worse. Nothing beat the simple baseline, so nothing was submitted. My conclusion: any remaining edge has to come from new, fixed, economically motivated factors, not learned weights.</p>
+      <p>A learned gradient-boosting model with about 30 ranked features and six market-state inputs did well in the early two-thirds of each file (IC ≈ +0.03) and collapsed in the most recent third (IC ≈ +0.005, negative in two files). It had fitted structure from eras that no longer exist, and trading costs finished it off. Recency weighting made it worse. Nothing beat the simple baseline, so nothing was submitted. Conclusion: any remaining edge has to come from new, fixed, economically motivated factors, not learned weights.</p>
     </div>
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>What I learned</h2></div></header>
+    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">WHY THREE WEAK SIGNALS BEAT ONE</div>
+        <div class="eq">$$\mathrm{SR}_{\text{combined}} \;=\; \mathrm{SR}\,\sqrt{\frac{N}{1+(N-1)\,\bar\rho}} \;=\; \mathrm{SR}\,\sqrt{\frac{3}{1+2\,(0.117)}} \;\approx\; 1.56\,\mathrm{SR}$$</div>
+        <div class="read"><span class="label">How it is used</span><span>If N signals are equally strong and their average pairwise correlation is ρ̄, blending them multiplies the Sharpe ratio by this factor. For signals A, B and C (pairwise correlations 0.32, 0.38 and −0.35, average 0.117), diversification alone is worth up to about 56%. It is an upper bound, since the three are not equally strong.</span></div>
+      </div>
+      <ul>
+        <li><strong>Reversal is paid liquidity provision.</strong> Whoever absorbs yesterday's overreaction is compensated; calm-hour weighting shows it works when moves are specific to an asset, not market-wide.</li>
+        <li><strong>The gate replica is a reusable tool.</strong> Any strategy can be tested against shuffled-data nulls before capital is at risk.</li>
+        <li><strong>Regimes change.</strong> Momentum in early history and reversal later is a warning for any backtest that spans years.</li>
+        <li><strong>Keep the tails.</strong> Not rank-transforming predictions aligns the model with the moves that dominate the score.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
         <li><strong>Overfitting is a property of a model <em>and</em> the history it is judged on.</strong> A rule with no parameters was "overfit" because the regime changed underneath it.</li>
         <li><strong>The simplest signal with an economic story won.</strong> Learned dynamics fitted eras that had already ended.</li>
-        <li><strong>Write the negative result down, with numbers.</strong> It saves next week's work and keeps me honest about how many things I tried.</li>
+        <li><strong>Write the negative result down, with numbers.</strong> It saves next week's work and keeps an honest count of how many ideas were tried.</li>
         <li><strong>Next:</strong> correct for the number of ideas tested (a deflated Sharpe ratio), and harden signals B and C against the gate before uploading them.</li>
       </ul>
     </div>
@@ -184,7 +198,7 @@
         <li><span><b>M. López de Prado.</b> Advances in Financial Machine Learning. Wiley, 2018.<span class="how">Purged and embargoed cross-validation for overlapping targets.</span></span></li>
         <li><span><b>D. Bailey, M. López de Prado.</b> The Deflated Sharpe Ratio. Journal of Portfolio Management, 2014.<span class="how">Correcting a Sharpe ratio for how many strategies were tried.</span></span></li>
         <li><span><b>G. Ke et al.</b> LightGBM: A Highly Efficient Gradient Boosting Decision Tree. NeurIPS 2017.<span class="how">The boosted members of the ensemble.</span></span></li>
-        <li><span><b>Published winning solutions I studied:</b> <a href="https://github.com/aParsecFromFuture/ADIA-Lab-Structural-Break-Challenge-Solution" target="_blank" rel="noopener">aParsecFromFuture, ADIA Lab Structural Break (2nd place)</a>; <a href="https://github.com/nikhilmishradevelop/av_redbus/" target="_blank" rel="noopener">Nikhil Mishra, RedBus demand forecasting (1st of 400+)</a>.<span class="how">Feature-subset bagging and "add one model of a different family".</span></span></li>
+        <li><span><b>Published winning solutions studied:</b> <a href="https://github.com/aParsecFromFuture/ADIA-Lab-Structural-Break-Challenge-Solution" target="_blank" rel="noopener">aParsecFromFuture, ADIA Lab Structural Break (2nd place)</a>; <a href="https://github.com/nikhilmishradevelop/av_redbus/" target="_blank" rel="noopener">Nikhil Mishra, RedBus demand forecasting (1st of 400+)</a>.<span class="how">Feature-subset bagging and "add one model of a different family".</span></span></li>
       </ol>
     </div>
   </section>
@@ -197,7 +211,7 @@
 
 <footer class="foot" style="padding-top:48px">
   <div class="wrap">
-    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Arpit Kumar</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Numerocracy</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
   </div>
 </footer>
 

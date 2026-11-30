@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Circle: The Case for Going Long · Numerocracy</title>
+<meta name="description" content="A detailed investment thesis on Circle and stablecoins as the money rail of the internet.">
+<meta name="theme-color" content="#0b0b1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("ak-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..700&family=Oswald:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body>
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
+    <div class="nav-links label">
+      <a href="../../#work">Work</a>
+      <a href="../../#impact" class="hide-sm">Impact</a>
+      <a href="../../#writing">Writing</a>
+      <a href="../../#log" class="hide-sm">Log</a>
+      <a href="../../#about" class="hide-sm">About</a>
+      <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
+    </div>
+  </div>
+</nav>
+<div class="wrap">
+  <div class="crumbs label"><a href="../../">Index</a><span class="mute">/</span><a href="../../#writing">Writing</a><span class="mute">/</span><span>Essay</span></div>
+  <header class="reader-head">
+    <div class="tags" style="margin-bottom:18px"><span class="tag on">Fintech</span><span class="tag">Stablecoins</span><span class="tag">Investment thesis</span></div>
+    <h1 class="display">Circle: The Case for Going Long</h1>
+    <p class="dek">A detailed investment thesis on Circle Internet Group and stablecoins as the money rail of the internet: reserve economics, distribution costs, rate sensitivity, regulation and a forecast P&amp;L. For informational purposes only; not investment advice.</p>
+    <div class="actions">
+      <a class="btn" href="https://www.papermark.com/view/cmmyg8ye5000klb04tguc24cv" target="_blank" rel="noopener">Formatted PDF (Papermark) <span class="arr">↗</span></a>
+      <a class="btn" href="thesis.md" download>Download Markdown <span class="arr">↓</span></a>
+    </div>
+  </header>
+  <article class="doc" id="doc"><p class="mute">Loading the essay…</p></article>
+</div>
+<footer class="foot" style="padding-top:24px">
+  <div class="wrap"><div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Numerocracy</span><span><a href="../../#writing">← All writing</a></span></div></div>
+</footer>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script>
+(async () => {
+  const el = document.getElementById("doc");
+  try {
+    const r = await fetch("thesis.md");
+    if (!r.ok) throw new Error(r.status);
+    el.innerHTML = marked.parse(await r.text(), { gfm: true });
+    el.querySelectorAll("a[href^='http']").forEach(a => { a.target = "_blank"; a.rel = "noopener"; });
+    el.querySelectorAll("img").forEach(i => { i.loading = "lazy"; i.removeAttribute("width"); i.removeAttribute("height"); });
+  } catch (e) {
+    el.innerHTML = '<p>The essay could not be loaded here. <a href="https://www.papermark.com/view/cmmyg8ye5000klb04tguc24cv">Read it on Papermark</a>.</p>';
+  }
+})();
+</script>
+<script src="../../assets/js/site.js" defer></script>
+</body>
+</html>

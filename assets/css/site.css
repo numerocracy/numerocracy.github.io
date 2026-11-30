@@ -241,7 +241,7 @@ p a:hover, li a:hover, .prose a:hover { text-decoration-thickness: 2px; }
 /* ---------- institution rows / log ---------- */
 .rows { border-top: 1px solid var(--rule-strong); }
 .r {
-  display: grid; grid-template-columns: 110px 150px 1fr 160px; gap: 20px; padding: 18px 0;
+  display: grid; grid-template-columns: 150px 1fr 170px; gap: 20px; padding: 18px 0;
   border-bottom: 1px solid var(--rule); align-items: baseline;
 }
 .r .when { font-family: var(--f-mono); font-size: 13px; color: var(--mute); }
@@ -252,8 +252,8 @@ a.r { transition: background .2s, padding .2s; }
 a.r:hover { background: var(--signal-soft); padding-left: 10px; padding-right: 10px; }
 a.r:hover .what { color: var(--link); }
 @media (max-width: 860px) {
-  .r { grid-template-columns: 76px 1fr; gap: 6px 14px; }
-  .r .cat { grid-column: 2; grid-row: 1; justify-self: start; }
+  .r { grid-template-columns: 1fr; gap: 6px; }
+  .r .cat { justify-self: start; }
   .r .what { grid-column: 1 / -1; }
   .r .out { grid-column: 1 / -1; text-align: left; }
 }
@@ -423,3 +423,37 @@ a.r:hover .what { color: var(--link); }
   .nav, .theme-toggle, .hero-canvas-wrap, .cs-banner, .foot canvas { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* Numerocracy hero definition line */
+.hero .definition { margin-top: 18px; font-size: 15px; color: var(--fg-2); }
+.hero .definition .mono { font-size: 14px; color: var(--fg); margin-right: 4px; }
+.standing { border: 1px solid var(--rule-strong); margin: 0 0 1.8em; }
+.standing .s-head { display: flex; justify-content: space-between; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--rule); background: var(--signal); color: #fff; }
+.standing .s-head .label { color: #fff; }
+.standing .s-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 1px; background: var(--rule); }
+.standing .s-grid div { background: var(--bg); padding: 14px 16px; }
+.standing .s-grid .v { font-family: var(--f-display); font-weight: 300; font-size: 34px; line-height: 1; }
+.standing .s-grid .k { font-size: 13.5px; color: var(--fg-2); margin-top: 8px; line-height: 1.4; }
+.standing .s-note { padding: 12px 16px; font-size: 14.5px; color: var(--fg-2); border-top: 1px solid var(--rule); }
+
+/* Writing readers */
+.reader-head { padding: clamp(28px, 6vw, 56px) 0 28px; border-bottom: 1px solid var(--rule-strong); }
+.reader-head h1 { font-size: clamp(40px, 7vw, 88px); max-width: 18ch; }
+.reader-head .dek { color: var(--fg-2); max-width: 60ch; margin: 18px 0 0; }
+.reader-head .actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.doc { max-width: 76ch; margin: 0 auto; padding: 40px 0 80px; }
+.doc h1 { font-family: var(--f-display); font-weight: 300; text-transform: uppercase; font-size: 40px; line-height: 1; margin: 1.6em 0 .5em; }
+.doc h2 { font-family: var(--f-display); font-weight: 300; text-transform: uppercase; font-size: 28px; line-height: 1.05; margin: 1.8em 0 .5em; padding-top: .6em; border-top: 1px solid var(--rule); }
+.doc h3 { font-size: 18px; font-weight: 600; margin: 1.6em 0 .5em; }
+.doc p, .doc li { color: var(--fg-2); }
+.doc strong { color: var(--fg); font-weight: 600; }
+.doc img { max-width: 100%; height: auto; border: 1px solid var(--rule); background: #fff; margin: 1.2em 0; }
+.doc table { border-collapse: collapse; width: 100%; font-size: 14px; display: block; overflow-x: auto; margin: 1.4em 0; }
+.doc th, .doc td { border: 1px solid var(--rule); padding: 8px 10px; text-align: left; vertical-align: top; }
+.doc th { background: var(--bg-2); color: var(--fg); font-weight: 600; }
+.doc blockquote { border-left: 2px solid var(--signal); margin: 1.4em 0; padding: 2px 0 2px 18px; }
+.doc hr { border: 0; border-top: 1px solid var(--rule); margin: 2em 0; }
+.doc a { color: var(--link); }
+.pdf-frame { width: 100%; height: calc(100vh - 220px); min-height: 520px; border: 1px solid var(--rule-strong); background: var(--bg-2); display: block; margin: 28px 0 60px; }
+
+.r .cat { justify-self: start; }
