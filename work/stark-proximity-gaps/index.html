@@ -139,7 +139,66 @@
 
   <!-- 05 -->
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>Results</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Code &amp; engineering</h2></div></header>
+    <div class="prose">
+      <div class="eng"><div><span class="label">Language</span><span class="v">C11 + pthreads; Python</span></div><div><span class="label">Size</span><span class="v">202-line search engine · 98-line field arithmetic</span></div><div><span class="label">Validated</span><span class="v">matches another team's exact check (11,240 sets, 155 members); certifier 504 / 504</span></div><div><span class="label">Speed</span><span class="v">225.8M subsets per word: 2.38 s on 1 thread, 0.52 s on 10</span></div><div><span class="label">Hardware</span><span class="v">Apple M4, 10 threads</span></div></div>
+      <div class="code">
+        <div class="c-head"><span>list32.c · depth-first search over 12-point complements</span><span>C · lines 117–150</span></div>
+        <pre><code class="language-c">static void dfs(int depth, int start, u64 g[13][4][15], u32 mask, tstate *ts) {
+    /* g[depth][i][j] valid for j = depth..14 */
+    if (depth == 12) {
+        u64 G[4][3];
+        for (int i = 0; i &lt; NM; i++) { G[i][0] = g[12][i][12]; G[i][1] = g[12][i][13]; G[i][2] = g[12][i][14]; }
+        leaf(G, mask, ts);
+        return;
+    }
+    int need = 12 - depth;
+    for (int e = start; e &lt;= 32 - need; e++) {
+        u64 u = Z[e];
+        for (int i = 0; i &lt; NM; i++)
+            for (int j = depth + 1; j &lt;= 14; j++)
+                g[depth + 1][i][j] = (g[depth][i][j - 1] + P - mulm(u, g[depth][i][j])) % P;
+        dfs(depth + 1, e + 1, g, mask | (1u &lt;&lt; e), ts);
+    }
+}
+
+static void *worker(void *arg) {
+    tstate *ts = (tstate *)arg;
+    u64 (*g)[4][15] = malloc(sizeof(u64) * 13 * 4 * 15);
+    for (;;) {
+        int w = __atomic_fetch_add(&amp;next_pair, 1, __ATOMIC_RELAXED);
+        if (w &gt;= npairs) break;
+        int e1 = pairs[w][0], e2 = pairs[w][1];
+        for (int i = 0; i &lt; NM; i++) for (int j = 0; j &lt; 15; j++) g[0][i][j] = K0[i][j];
+        u64 u = Z[e1];
+        for (int i = 0; i &lt; NM; i++) for (int j = 1; j &lt;= 14; j++) g[1][i][j] = (g[0][i][j - 1] + P - mulm(u, g[0][i][j])) % P;
+        u = Z[e2];
+        for (int i = 0; i &lt; NM; i++) for (int j = 2; j &lt;= 14; j++) g[2][i][j] = (g[1][i][j - 1] + P - mulm(u, g[1][i][j])) % P;
+        dfs(2, e2 + 1, g, (1u &lt;&lt; e1) | (1u &lt;&lt; e2), ts);
+    }
+    free(g);
+    return NULL;</code></pre>
+        <div class="c-note">Each level multiplies the running polynomial by one more factor (x − ζ<sup>u</sup>), updating only the coefficients that can still change the three conditions. Threads take starting pairs from a shared atomic counter, so all ten cores stay busy without locks.</div>
+      </div>
+      <div class="chart">
+        <div class="ch-head"><span class="label">Thread scaling · the 504-instance word, measured</span><span class="label mute">Apple M4 · best of 3 runs</span></div>
+        <svg viewBox="0 0 620 300" role="img" aria-label="Speed-up against number of threads: 1.95x at 2, 3.4x at 4, 4.54x at 10, against ideal linear scaling" style="color:var(--fg)">
+          <g font-family="JetBrains Mono, monospace"><line x1="70" y1="250" x2="592" y2="250" stroke="currentColor" stroke-opacity=".12"/><text x="60" y="254" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">0×</text><line x1="70" y1="206" x2="592" y2="206" stroke="currentColor" stroke-opacity=".12"/><text x="60" y="210" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">2×</text><line x1="70" y1="162" x2="592" y2="162" stroke="currentColor" stroke-opacity=".12"/><text x="60" y="166" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">4×</text><line x1="70" y1="118" x2="592" y2="118" stroke="currentColor" stroke-opacity=".12"/><text x="60" y="122" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">6×</text><line x1="70" y1="74" x2="592" y2="74" stroke="currentColor" stroke-opacity=".12"/><text x="60" y="78" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">8×</text><line x1="70" y1="30" x2="592" y2="30" stroke="currentColor" stroke-opacity=".12"/><text x="60" y="34" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">10×</text><text x="70" y="272" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">1</text><text x="128" y="272" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">2</text><text x="244" y="272" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">4</text><text x="360" y="272" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">6</text><text x="476" y="272" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">8</text><text x="592" y="272" text-anchor="middle" font-size="11" fill="currentColor" opacity=".6">10</text>
+            <line x1="70" y1="228" x2="592" y2="30" stroke="currentColor" stroke-dasharray="5 5" opacity=".45"/>
+            <text x="586" y="46" text-anchor="end" font-size="11" fill="currentColor" opacity=".6">ideal</text>
+            <line x1="273" y1="22" x2="273" y2="250" stroke="#8f8fff" stroke-dasharray="3 4"/>
+            <text x="279" y="34" font-size="11" fill="#8f8fff">4 performance cores | 6 efficiency cores</text>
+            <path d="M70 228.0 L128 207.1 L244 175.2 L360 167.1 L476 155.8 L592 150.1" fill="none" stroke="#2323ff" stroke-width="2.4"/><circle cx="70" cy="228.0" r="3.5" fill="#2323ff"/><text x="70" y="218.0" text-anchor="middle" font-size="11" fill="currentColor">1.00×</text><circle cx="128" cy="207.1" r="3.5" fill="#2323ff"/><text x="128" y="197.1" text-anchor="middle" font-size="11" fill="currentColor">1.95×</text><circle cx="244" cy="175.2" r="3.5" fill="#2323ff"/><text x="244" y="165.2" text-anchor="middle" font-size="11" fill="currentColor">3.40×</text><circle cx="360" cy="167.1" r="3.5" fill="#2323ff"/><text x="360" y="157.1" text-anchor="middle" font-size="11" fill="currentColor">3.77×</text><circle cx="476" cy="155.8" r="3.5" fill="#2323ff"/><text x="476" y="145.8" text-anchor="middle" font-size="11" fill="currentColor">4.28×</text><circle cx="592" cy="150.1" r="3.5" fill="#2323ff"/><text x="592" y="140.1" text-anchor="middle" font-size="11" fill="currentColor">4.54×</text>
+            <text x="331" y="294" text-anchor="middle" font-size="12" fill="currentColor" opacity=".6">threads</text>
+          </g>
+        </svg>
+        <div class="legend-row"><span>Speed-up over one thread for the full 225.8M-set scan. Near-linear up to the M4's four performance cores (1.95× at 2, 3.4× at 4); the six efficiency cores add less, reaching 4.54× at 10. Every thread count returns the same 504 sets.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
     <div class="prose">
       <div class="standing">
         <div class="s-head"><span class="label">Standing</span><span class="label">Bunker event · 5 Nov 2026</span></div>
@@ -165,7 +224,7 @@
 
   <!-- 06 -->
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <header><div class="sticky"><span class="n">06</span><h2>What it's useful for</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">FROM A COUNT TO A SECURITY GUARANTEE</div>
@@ -182,7 +241,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
+    <header><div class="sticky"><span class="n">07</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
         <li><strong>Algebra beats brute force.</strong> One identity on roots of unity turned an unaffordable enumeration into a one-second search. Most of the speed came from mathematics, not hardware.</li>
@@ -195,7 +254,7 @@
 
   <!-- 07 -->
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">07</span><h2>References</h2></div></header>
+    <header><div class="sticky"><span class="n">08</span><h2>References</h2></div></header>
     <div>
       <ol class="refs">
         <li><span><b>E. Ben-Sasson, D. Carmon, Y. Ishai, S. Kopparty, S. Saraf.</b> Proximity Gaps for Reed–Solomon Codes. FOCS 2020; J. ACM 2023.<span class="how">The theorem whose hidden constants the challenge probes.</span></span></li>
@@ -223,6 +282,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="../../assets/js/dither.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script defer src="../../assets/js/site.js"></script>
 </body>
 </html>

@@ -457,3 +457,45 @@ a.r:hover .what { color: var(--link); }
 .pdf-frame { width: 100%; height: calc(100vh - 220px); min-height: 520px; border: 1px solid var(--rule-strong); background: var(--bg-2); display: block; margin: 28px 0 60px; }
 
 .r .cat { justify-self: start; }
+
+/* ---------- code & engineering ---------- */
+.eng { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); margin: 0 0 1.8em; }
+.eng div { background: var(--bg); padding: 12px 14px; }
+.eng .label { display: block; margin-bottom: 4px; font-size: 11px; }
+.eng .v { font-family: var(--f-mono); font-size: 13.5px; color: var(--fg); line-height: 1.45; }
+.code { border: 1px solid var(--rule-strong); margin: 1.4em 0 1.8em; background: var(--bg-2); }
+.code .c-head { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; padding: 9px 14px; border-bottom: 1px solid var(--rule); font-family: var(--f-mono); font-size: 12px; color: var(--fg-2); }
+.code .c-head a { color: var(--link); }
+.code pre { margin: 0; padding: 16px 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.8px; line-height: 1.6; color: var(--fg); tab-size: 4; }
+.code pre code { font-family: inherit; background: none; padding: 0; }
+.code .c-note { border-top: 1px dashed var(--rule-strong); padding: 10px 14px 12px; font-size: 14.5px; color: var(--fg-2); }
+.hljs-comment, .hljs-quote { color: var(--mute); font-style: italic; }
+.hljs-keyword, .hljs-built_in, .hljs-type, .hljs-meta { color: var(--link); }
+.hljs-string, .hljs-number, .hljs-literal { color: #e0a96d; }
+:root[data-theme="light"] .hljs-string, :root[data-theme="light"] .hljs-number, :root[data-theme="light"] .hljs-literal { color: #9a5b12; }
+.hljs-title, .hljs-title.function_ { color: var(--fg); font-weight: 600; }
+.repro { border: 1px solid var(--signal); margin: 1.4em 0; }
+.repro .r-head { padding: 9px 14px; background: var(--signal-soft); border-bottom: 1px solid var(--signal); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.repro .r-head .label { color: var(--link); }
+.repro pre { margin: 0; padding: 14px; overflow-x: auto; font-family: var(--f-mono); font-size: 12.8px; line-height: 1.7; color: var(--fg); }
+.repro pre .p { color: var(--mute); user-select: none; }
+/* live parser demo */
+.demo { border: 1px solid var(--rule-strong); margin: 1.6em 0; }
+.demo .d-head { padding: 10px 14px; border-bottom: 1px solid var(--rule); display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; }
+.demo .d-in { padding: 14px; display: grid; gap: 10px; border-bottom: 1px solid var(--rule); }
+.demo input { width: 100%; font: inherit; font-size: 17px; padding: 10px 12px; background: var(--bg-2); color: var(--fg); border: 1px solid var(--rule-strong); }
+.demo input:focus { outline: 2px solid var(--signal-ink); outline-offset: 0; }
+.demo .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.demo .chips button { cursor: pointer; background: none; text-transform: none; letter-spacing: 0; font-family: "Noto Sans Devanagari", var(--f-text); font-stretch: 100%; font-variation-settings: normal; font-weight: 400; font-size: 13px; }
+.demo .chips button:hover { border-color: var(--fg); color: var(--fg); }
+.demo .d-out { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--rule); }
+@media (max-width: 620px) { .demo .d-out { grid-template-columns: 1fr 1fr; } .demo .d-out div:last-child { grid-column: 1 / -1; } }
+.demo .d-out div { background: var(--bg); padding: 12px 14px; }
+.demo .d-out .v { font-family: var(--f-mono); font-size: 16px; color: var(--fg); word-break: break-word; }
+.demo .d-out .k { font-size: 12px; color: var(--mute); margin-top: 2px; }
+/* charts */
+.chart { margin: 1.6em 0; border: 1px solid var(--rule); background: var(--bg-2); }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .ch-head { display: flex; justify-content: space-between; gap: 10px; flex-wrap: wrap; padding: 10px 14px; border-bottom: 1px solid var(--rule); }
+.chart .legend-row { display: flex; flex-wrap: wrap; gap: 14px; padding: 10px 14px; border-top: 1px solid var(--rule); font-size: 13px; color: var(--fg-2); }
+.chart .legend-row i { display: inline-block; width: 18px; height: 3px; margin-right: 6px; vertical-align: middle; }

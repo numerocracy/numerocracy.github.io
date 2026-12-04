@@ -126,7 +126,30 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>Results</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Code &amp; engineering</h2></div></header>
+    <div class="prose">
+      <div class="eng"><div><span class="label">Language</span><span class="v">Python · NumPy · pandas · LightGBM · joblib</span></div><div><span class="label">Size</span><span class="v">115 experiment scripts (~3,060 lines) · 223-line submission</span></div><div><span class="label">Validated</span><span class="v">walk-forward with a 4-period embargo; 20–30 shuffled-data nulls per check</span></div><div><span class="label">Speed</span><span class="v">train &lt; 1 s, predict &lt; 1 s per signal</span></div><div><span class="label">Hardware</span><span class="v">Apple M4, null runs on 10 cores in parallel</span></div></div>
+      <div class="code">
+        <div class="c-head"><span>research/evalh.py · the rebuilt overfitting gate</span><span>Python · excerpt</span></div>
+        <pre><code class="language-python">def _null(cls, F, R, seed):
+    p = np.random.default_rng(seed).permutation(len(F)); Rp = R[p]
+    return _is_score(cls, F[p], Rp, recompute_target(Rp))
+def gate_full(cls, p, n=20, last=None, tag=&quot;&quot;):
+    F, R, Y = lib.load(p); T = len(F); s = T - lib.nval(T)
+    F, R, Y = F[:s], R[:s], Y[:s]
+    if last: F, R, Y = F[-last:], R[-last:], Y[-last:]
+    real = _is_score(cls, F, R, Y)
+    nulls = np.array(Parallel(n_jobs=10)(delayed(_null)(cls, F, R, k) for k in range(n)))
+    z = (real - nulls.mean(0)) / (nulls.std(0) + 1e-12)
+    # … logging omitted
+    return z</code></pre>
+        <div class="c-note">Shuffling the rows destroys every real time relationship; rebuilding the target from the shuffled returns keeps the problem well-posed. The same pipeline runs on the real data and on each null world, and the z-score says how far reality stands out.</div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
     <div class="prose">
       <div class="standing">
         <div class="s-head"><span class="label">Standing</span><span class="label">Benchmarks</span></div>
@@ -160,7 +183,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <header><div class="sticky"><span class="n">06</span><h2>What it's useful for</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">WHY THREE WEAK SIGNALS BEAT ONE</div>
@@ -177,7 +200,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
+    <header><div class="sticky"><span class="n">07</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
         <li><strong>Overfitting is a property of a model <em>and</em> the history it is judged on.</strong> A rule with no parameters was "overfit" because the regime changed underneath it.</li>
@@ -189,7 +212,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">07</span><h2>References</h2></div></header>
+    <header><div class="sticky"><span class="n">08</span><h2>References</h2></div></header>
     <div>
       <ol class="refs">
         <li><span><b>N. Jegadeesh.</b> Evidence of Predictable Behavior of Security Returns. Journal of Finance, 1990.<span class="how">Short-term reversal, the backbone of signal A.</span></span></li>
@@ -218,6 +241,7 @@
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="../../assets/js/dither.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script defer src="../../assets/js/site.js"></script>
 </body>
 </html>

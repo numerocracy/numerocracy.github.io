@@ -67,6 +67,10 @@
     else window.addEventListener("load", renderMath);
   }
 
+  // ---- code highlighting ------------------------------------------------
+  function hl() { if (window.hljs) document.querySelectorAll('.code pre code').forEach(el => window.hljs.highlightElement(el)); }
+  if (document.querySelector('.code pre code')) { if (window.hljs) hl(); else window.addEventListener('load', hl); }
+
   // ---- year -----------------------------------------------------------------
   document.querySelectorAll("[data-year]").forEach(el => { el.textContent = new Date().getFullYear(); });
 })();

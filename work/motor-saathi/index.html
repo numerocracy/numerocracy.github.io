@@ -123,6 +123,26 @@
         <div class="eq">$$\begin{gathered}d = n + \delta,\qquad \delta = \begin{cases} +\tfrac14 & \text{सवा (sava)}\\ +\tfrac12 & \text{साढ़े (saadhe)}\\ -\tfrac14 & \text{पौने (paune)} \end{cases}\\[10pt] \text{डेढ़ / दीड} = 1\tfrac12,\qquad \text{ढाई / अडीच} = 2\tfrac12,\qquad \text{पौना} = \tfrac34\end{gathered}$$</div>
         <div class="read"><span class="label">Read it as</span><span>Hindi and Marathi express many durations as a base number plus a fraction prefix: "सवा दो" is 2¼, "पौने तीन" is 2¾. Some common values have their own words, in Hindi and in Marathi. The parser treats them as a tiny grammar instead of a lookup list, so it covers combinations it has never seen.</span></div>
       </div>
+      <div class="demo" id="parser-demo">
+        <div class="d-head"><span class="label">Try it · the real parser, running in your browser</span><span class="label mute">no network, no API key</span></div>
+        <div class="d-in">
+          <input id="pd-in" type="text" value="सवा दो घंटे मोटर चालू करो" aria-label="Type an instruction in Hindi, Marathi or English">
+          <div class="chips">
+            <button class="tag" type="button">हाँ, डेढ़ घंटा चला दे, पानी कम हो तो बंद कर देना</button>
+            <button class="tag" type="button">dedh ghanta chala de, tank full ho toh band kar dena</button>
+            <button class="tag" type="button">मोटर ऑन कर, पाणी कमी झालं तर बंद कर</button>
+            <button class="tag" type="button">पौने तीन बजे चालू कर</button>
+            <button class="tag" type="button">run it for one and a half hours</button>
+          </div>
+        </div>
+        <div class="d-out">
+          <div><div class="v" id="pd-intent">—</div><div class="k">intent</div></div>
+          <div><div class="v" id="pd-dur">—</div><div class="k">duration</div></div>
+          <div><div class="v" id="pd-at">—</div><div class="k">scheduled for</div></div>
+          <div><div class="v" id="pd-stop">—</div><div class="k">stop if</div></div>
+          <div><div class="v" id="pd-lang">—</div><div class="k">language</div></div>
+        </div>
+      </div>
       <div class="eq-block">
         <div class="eq-name">2 · WHEN TO TRUST WHAT WAS HEARD</div>
         <div class="eq">$$c = \min\bigl(c_{\text{speech}},\; c_{\text{parser}}\bigr),\qquad \text{act} \iff c \ge 0.6\ \text{ and the intent is known}$$</div>
@@ -137,7 +157,42 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">04</span><h2>Results</h2></div></header>
+    <header><div class="sticky"><span class="n">04</span><h2>Code &amp; engineering</h2></div></header>
+    <div class="prose">
+      <div class="eng"><div><span class="label">Language</span><span class="v">JavaScript (Node 20, ES modules) · Docker</span></div><div><span class="label">Size</span><span class="v">~2,000 lines of app code · ~400 lines of tests</span></div><div><span class="label">Validated</span><span class="v">38 tests; CI passing on GitHub Actions</span></div><div><span class="label">Runs</span><span class="v">offline, on the device, no API key</span></div><div><span class="label">Speech</span><span class="v">Web Speech API: hi-IN, mr-IN, en-IN</span></div></div>
+      <div class="code">
+        <div class="c-head"><span>public/js/nlu.js · turning spoken durations into minutes</span><span>JavaScript · lines 160–177</span></div>
+        <pre><code class="language-javascript">export function parseDuration(text) {
+  const tokens = normalize(text).split(&#x27; &#x27;);
+  let total = 0;
+  let found = false;
+  tokens.forEach((t, i) =&gt; {
+    const isHour = HOUR_UNITS.includes(t);
+    const isMin = MIN_UNITS.includes(t);
+    if (!isHour &amp;&amp; !isMin) return;
+    const num = readNumberBefore(tokens, i - 1);
+    // a clock time (&quot;5 baje&quot;) is not a duration
+    let value = num ? num.value : null;
+    if (value === null &amp;&amp; isHour &amp;&amp; [&#x27;ghanta&#x27;, &#x27;घंटा&#x27;, &#x27;tas&#x27;, &#x27;तास&#x27;, &#x27;hour&#x27;, &#x27;taas&#x27;].includes(t)) value = 1;
+    if (value === null) return;
+    total += isHour ? value * 60 : value;
+    found = true;
+  });
+  return found ? Math.round(total) : null;
+}</code></pre>
+        <div class="c-note">The fraction grammar from section 03 lives one level down, in <code>readNumberBefore</code>: it reads सवा / साढ़े / पौने as modifiers on the next number, and डेढ़ / ढाई as numbers in their own right. A clock time ("5 बजे") is deliberately not a duration.</div>
+      </div>
+      <div class="repro">
+        <div class="r-head"><span class="label">Reproduce · motor-saathi</span></div>
+        <pre><span class="p">$ </span>git clone https://github.com/Pseud0n1nja/motor-saathi &amp;&amp; cd motor-saathi
+<span class="p">$ </span>docker compose up --build                # open http://localhost:3000 in Chrome or Edge
+<span class="p">$ </span>npm install &amp;&amp; npm test                  # 38 tests</pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
     <div class="prose">
       <div class="standing">
         <div class="s-head"><span class="label">Standing</span><span class="label">Build for Bharat</span></div>
@@ -160,7 +215,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">05</span><h2>What it's useful for</h2></div></header>
+    <header><div class="sticky"><span class="n">06</span><h2>What it's useful for</h2></div></header>
     <div class="prose">
       <div class="eq-block">
         <div class="eq-name">FROM A SENTENCE TO AN ENERGY BUDGET</div>
@@ -176,7 +231,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">06</span><h2>Learnings</h2></div></header>
+    <header><div class="sticky"><span class="n">07</span><h2>Learnings</h2></div></header>
     <div class="prose">
       <ul>
         <li><strong>In low-resource language work, numbers and time are the hard part.</strong> Intents were easy; "पौने तीन बजे" (2:45) was not.</li>
@@ -188,7 +243,7 @@
   </section>
 
   <section class="chapter reveal">
-    <header><div class="sticky"><span class="n">07</span><h2>References</h2></div></header>
+    <header><div class="sticky"><span class="n">08</span><h2>References</h2></div></header>
     <div>
       <ol class="refs">
         <li><span><b>W3C.</b> <a href="https://webaudio.github.io/web-speech-api/" target="_blank" rel="noopener">Web Speech API</a>.<span class="how">Speech recognition in hi-IN, mr-IN and en-IN, and speech synthesis.</span></span></li>
@@ -200,7 +255,7 @@
 
   <nav class="next-prev" aria-label="More case studies">
     <a href="../pricing-randomness/"><span class="label">← 04 · Previous</span><div class="t">Pricing randomness</div></a>
-    <a href="../stark-proximity-gaps/"><span class="label">Back to · 01 →</span><div class="t">Where STARK proofs break</div></a>
+    <a href="../pde-four-ways/"><span class="label">Next · 06 →</span><div class="t">One PDE, four solvers</div></a>
   </nav>
 </main>
 
@@ -210,9 +265,28 @@
   </div>
 </footer>
 
+<script type="module">
+import { understand } from "../../assets/js/vendor/motor-saathi-nlu.js";
+const $ = id => document.getElementById(id);
+const LANG = { hi: "Hindi", mr: "Marathi", en: "English" };
+const STOP = { well_low: "water runs low", tank_full: "tank is full" };
+function run() {
+  const r = understand($("pd-in").value);
+  $("pd-intent").textContent = r.intent || "—";
+  const m = r.duration_min, h = Math.floor((m || 0) / 60), rem = (m || 0) % 60;
+  $("pd-dur").textContent = m == null ? "—" : [h ? h + " h" : "", rem ? rem + " min" : ""].filter(Boolean).join(" ");
+  $("pd-at").textContent = r.schedule_at || "—";
+  $("pd-stop").textContent = (r.stop_if || []).map(s => STOP[s] || s).join(", ") || "—";
+  $("pd-lang").textContent = (LANG[r.lang] || r.lang || "—") + (r.mixed ? " (mixed)" : "");
+}
+$("pd-in").addEventListener("input", run);
+document.querySelectorAll("#parser-demo .chips button").forEach(b => b.addEventListener("click", () => { $("pd-in").value = b.textContent; run(); }));
+run();
+</script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
 <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script defer src="../../assets/js/dither.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
 <script defer src="../../assets/js/site.js"></script>
 </body>
 </html>

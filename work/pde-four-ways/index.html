@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>One PDE, Four Solvers · Numerocracy</title>
+<meta name="description" content="One pricing PDE solved four ways (finite differences, a binomial lattice, Monte Carlo and a physics-informed neural network) and measured against the exact answer for accuracy per unit of compute.">
+<meta name="theme-color" content="#0b0b1d">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' fill='%230b0b1d'/%3E%3Crect x='3.5' y='3.5' width='25' height='25' fill='none' stroke='%23ececf3'/%3E%3Ctext x='16' y='21' font-family='Arial Narrow,Arial' font-size='12' fill='%23ececf3' text-anchor='middle'%3EAK%3C/text%3E%3Crect x='24' y='24' width='4' height='4' fill='%232323ff'/%3E%3C/svg%3E">
+<script>try{var t=localStorage.getItem("ak-theme");if(t)document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mona+Sans:wdth,wght@75..125,300..700&family=Oswald:wght@300;400&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<link rel="stylesheet" href="../../assets/css/site.css">
+</head>
+<body data-math>
+
+<nav class="nav" aria-label="Primary">
+  <div class="wrap">
+    <a class="brand" href="../../" aria-label="Arpit Kumar, home"><span class="brand-mark">AK</span><span class="brand-name">Arpit Kumar</span></a>
+    <div class="nav-links label">
+      <a href="../../#work">Work</a>
+      <a href="../../#impact" class="hide-sm">Impact</a>
+      <a href="../../#writing">Writing</a>
+      <a href="../../#log" class="hide-sm">Log</a>
+      <a href="../../#about" class="hide-sm">About</a>
+      <button class="theme-toggle label" type="button" aria-label="Toggle colour theme"><span class="dot"></span><span class="t">Light</span></button>
+    </div>
+  </div>
+</nav>
+
+<div class="wrap">
+  <div class="crumbs label"><a href="../../">Index</a><span class="mute">/</span><a href="../../#work">Work</a><span class="mute">/</span><span>06</span></div>
+  <header class="cs-hero">
+    <div class="tags"><span class="tag on">Numerical PDEs</span><span class="tag">Scientific ML</span><span class="tag">Convergence analysis</span></div>
+    <h1 class="display">One PDE, four solvers</h1>
+    <p class="dek">The same equation solved four ways: finite differences, a binomial lattice, Monte Carlo and a physics-informed neural network. <b>Each answer is checked against the exact solution, so accuracy per second of compute can be compared honestly,</b> and each method's measured convergence rate can be held up against what theory predicts.</p>
+    <div class="cs-meta">
+      <div><span class="label">When</span>December 2026</div>
+      <div><span class="label">Setting</span>Open study, fully reproducible</div>
+      <div><span class="label">Tools</span>Python 3.11, NumPy 2.2, PyTorch 2.15</div>
+      <div><span class="label">Code</span><a href="https://github.com/numerocracy/numerocracy.github.io/tree/main/code/pde-four-ways" target="_blank" rel="noopener">pde-four-ways ↗</a></div>
+    </div>
+  </header>
+</div>
+
+<div class="cs-banner">
+  <canvas data-scene="pde" data-cell="3" data-fps="12" aria-label="The Black–Scholes solution surface with a finite-difference mesh that refines"></canvas>
+  <div class="canvas-caption"><span class="label"><span class="live-dot"></span>Live · the solution surface V(ln S, τ)</span><span class="eq">horizontal = log-price · vertical = time to expiry (long at the top) · highlighted = a finite-difference mesh, refined coarse → fine</span></div>
+</div>
+
+<main class="wrap">
+
+  <div class="glance">
+    <div><div class="v">2.00</div><div class="k">measured convergence order of Crank–Nicolson (theory: 2)</div></div>
+    <div><div class="v">5.1<small>×10⁻⁵</small></div><div class="k">Crank–Nicolson error on a 1600 × 1600 grid, in 0.23 s</div></div>
+    <div><div class="v">0.49</div><div class="k">Monte Carlo order over 10² to 10⁶ paths (theory: ½)</div></div>
+    <div><div class="v">0.2%</div><div class="k">PINN error at the money, after about a minute of training</div></div>
+  </div>
+
+  <section class="tldr" aria-label="Summary">
+    <div class="label">In one minute</div>
+    <ol>
+      <li><b>Problem</b><span>Which numerical method buys the most accuracy per unit of compute on a pricing PDE, and does each one converge at the rate theory promises?</span></li>
+      <li><b>Approach</b><span>One contract, one exact reference, four independent solvers, refinement studies, and least-squares slopes on log-log axes to measure each convergence order.</span></li>
+      <li><b>Result</b><span>Measured orders of 2.00 (Crank–Nicolson), 1.00 (lattice) and 0.49 (Monte Carlo) match theory. A neural network reaches 0.2% error, but needs a minute of training where the PDE solver needs milliseconds.</span></li>
+      <li><b>Use</b><span>A method choice is a trade-off between dimension, payoff smoothness and how often the answer is needed. The numbers here make that trade-off concrete.</span></li>
+    </ol>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">01</span><h2>The problem</h2></div></header>
+    <div class="prose">
+      <p class="big">Most of computational science is choosing a numerical method, then proving it does what you think it does.</p>
+      <p>The Black–Scholes equation is an ideal test bed for that question. It is a genuine parabolic PDE, close cousin of the heat equation, with a non-smooth initial condition (the option payoff has a kink at the strike). Crucially, it also has an exact solution. Every numerical error can be measured exactly, not estimated.</p>
+      <p>Four very different philosophies can solve it:</p>
+      <ul>
+        <li><strong>Discretise the PDE</strong> on a grid and march it forward in time (finite differences).</li>
+        <li><strong>Discretise the randomness</strong> into an up-or-down tree (the binomial lattice).</li>
+        <li><strong>Sample the randomness</strong> and average (Monte Carlo).</li>
+        <li><strong>Learn the solution</strong> as a neural network whose loss is the PDE itself (a physics-informed neural network).</li>
+      </ul>
+      <p>The questions: how fast does each converge, what does accuracy cost, and where does a neural solver actually stand against classical numerics?</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">02</span><h2>Approach</h2></div></header>
+    <div class="prose">
+      <div class="pipe">
+        <div><b>reference</b>Closed form, 10.45058357</div>
+        <div class="on"><b>solve</b>Four methods</div>
+        <div><b>refine</b>Grids, steps, paths</div>
+        <div class="on"><b>measure</b>Error and wall time</div>
+        <div><b>fit</b>Slope on log-log</div>
+      </div>
+      <h3><span class="step-n">01</span>Finite differences in log-price</h3>
+      <p>Working in x = ln S turns the equation into one with constant coefficients. Space uses second-order central differences; time uses the θ-scheme, with θ = ½ (Crank–Nicolson) and θ = 1 (implicit Euler). Each step solves a tridiagonal system with the Thomas algorithm. The grid places S₀ exactly on a node, and Rannacher start-up (two implicit half-steps) damps the oscillation the payoff kink excites.</p>
+      <h3><span class="step-n">02</span>Binomial lattice</h3>
+      <p>A vectorised Cox–Ross–Rubinstein tree from N = 25 to 3,201 steps. Because the strike equals the spot, the error alternates with the parity of N, so the order is fitted on even N only.</p>
+      <h3><span class="step-n">03</span>Monte Carlo with antithetic variates</h3>
+      <p>Exact sampling of the terminal price, each normal draw paired with its mirror image to cut variance. From 10² to 10⁶ paths, each repeated over 20 seeds so the reported error is a root-mean-square, not one lucky draw.</p>
+      <h3><span class="step-n">04</span>A physics-informed neural network</h3>
+      <p>A 3 × 64 tanh network V(x, τ), trained so that automatic differentiation of the network satisfies the PDE at 2,048 random interior points, plus the payoff at expiry and both boundaries. Adam for 4,000 steps, then L-BFGS. Seeded and run on the CPU.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">03</span><h2>The mathematics, in plain words</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">THE EQUATION, IN LOG-PRICE</div>
+        <div class="eq">$$\frac{\partial V}{\partial \tau} = \tfrac12\sigma^2\,\frac{\partial^2 V}{\partial x^2} + \bigl(r - q - \tfrac12\sigma^2\bigr)\frac{\partial V}{\partial x} - rV,\qquad V(x, 0) = \max\bigl(e^{x} - K,\ 0\bigr)$$</div>
+        <div class="read"><span class="label">Read it as</span><span>A diffusion (the second derivative spreads value out, like heat), a drift (the first derivative carries it along), and discounting. Time runs backwards from expiry, so the payoff is the starting condition.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">THE θ-SCHEME</div>
+        <div class="eq">$$\begin{gathered}\bigl(I - \theta k A\bigr)\,V^{n+1} = \bigl(I + (1-\theta)\,k A\bigr)\,V^{n}\\[8pt] \text{error} = O\bigl(k^{p} + h^{2}\bigr),\qquad p = \begin{cases} 2 & \theta = \tfrac12 \\ 1 & \theta = 1 \end{cases}\end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Each time step blends "use the old values" with "use the new values". Weighting them equally (Crank–Nicolson) cancels the leading error term, so halving the step size quarters the error. Weighting only the new values is more robust but only first-order accurate.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">HOW AN ORDER IS MEASURED</div>
+        <div class="eq">$$e(N) \approx C\,N^{-p}\quad\Longrightarrow\quad \log e = \log C - p\,\log N$$</div>
+        <div class="read"><span class="label">Read it as</span><span>If the error shrinks like a power of the resolution, it is a straight line on log-log axes, and the slope is the order. Fitting that slope by least squares turns "it seems to converge" into a number that can be checked against theory.</span></div>
+      </div>
+      <div class="eq-block">
+        <div class="eq-name">MONTE CARLO AND THE PINN LOSS</div>
+        <div class="eq">$$\begin{gathered}\text{RMSE}_{\text{MC}} = \frac{\sigma_{\text{payoff}}}{\sqrt{n}}\\[8pt] \mathcal{L}(\theta) = \underbrace{\overline{\bigl(V_\tau - \mathcal{A}V\bigr)^2}}_{\text{PDE residual}} + \underbrace{\overline{\bigl(V(x,0) - \text{payoff}\bigr)^2}}_{\text{expiry}} + \tfrac12\,\underbrace{\overline{\text{boundary misfit}^2}}_{\text{edges}}\end{gathered}$$</div>
+        <div class="read"><span class="label">Read it as</span><span>Monte Carlo's error falls like one over the square root of the number of samples, whatever the problem: slow, but immune to dimension. The neural network has no grid at all; it is penalised wherever it breaks the PDE, the payoff or the boundaries, and the derivatives come from automatic differentiation.</span></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">04</span><h2>Code &amp; engineering</h2></div></header>
+    <div class="prose">
+      <div class="eng"><div><span class="label">Language</span><span class="v">Python 3.11 · NumPy 2.2 · PyTorch 2.15</span></div><div><span class="label">Size</span><span class="v">353-line solver module · 250-line study runner</span></div><div><span class="label">Validated</span><span class="v">every solver against the closed form; reruns reproduce errors to the last digit</span></div><div><span class="label">Runtime</span><span class="v">full study ≈ 1 minute (mostly PINN training)</span></div><div><span class="label">Hardware</span><span class="v">Apple M4, CPU only</span></div></div>
+      <div class="code">
+        <div class="c-head"><span>solvers.py · one θ-scheme time step, with Rannacher start-up</span><span>Python · excerpt from fd_theta</span></div>
+        <pre><code class="language-python">k = c.T / N
+schedule = [(k / 2, 1.0)] * (2 * rannacher_steps) + [(k, theta)] * (N - rannacher_steps)
+factors: dict[tuple[float, float], TridiagonalLU] = {}
+
+V = np.maximum(S - c.K, 0.0)
+tau = 0.0
+for dt, th in schedule:
+    if (dt, th) not in factors:
+        factors[(dt, th)] = TridiagonalLU(
+            M - 1, -th * dt * lo, 1.0 - th * dt * mid, -th * dt * hi
+        )
+    explicit = (1.0 - th) * dt
+    rhs = V[1:-1] + explicit * (lo * V[:-2] + mid * V[1:-1] + hi * V[2:])
+    v_top_new = upper_boundary(tau + dt)
+    rhs[-1] += th * dt * hi * v_top_new  # low boundary is V = 0: no term
+    V = np.concatenate(([0.0], factors[(dt, th)].solve(rhs), [v_top_new]))
+    tau += dt</code></pre>
+        <div class="c-note">The tridiagonal factorisation is cached per (step size, θ), so the Rannacher half-steps and the Crank–Nicolson steps each factor their matrix once. The explicit half of the scheme is a single vectorised stencil.</div>
+      </div>
+      <div class="code">
+        <div class="c-head"><span>solvers.py · the physics-informed loss</span><span>Python · _pinn_loss</span></div>
+        <pre><code class="language-python">x = pts["x"].requires_grad_(True)
+tau = pts["tau"].requires_grad_(True)
+u = model(x, tau)
+u_x, u_tau = torch.autograd.grad(u.sum(), (x, tau), create_graph=True)
+(u_xx,) = torch.autograd.grad(u_x.sum(), x, create_graph=True)
+residual = u_tau - (c.diffusion * u_xx + c.drift * u_x - c.r * u)
+
+x0 = pts["x0"]
+u0_target = torch.clamp(torch.exp(x0) - c.K, min=0.0) / c.K
+initial = model(x0, torch.zeros_like(x0)) - u0_target
+# … boundary terms at both edges of the domain …
+return (
+    residual.pow(2).mean()
+    + initial.pow(2).mean()
+    + 0.5 * (lower.pow(2).mean() + upper.pow(2).mean())
+)</code></pre>
+        <div class="c-note">The PDE appears in the code almost exactly as it appears in section 03: the network's own derivatives, taken by autograd, are plugged into the operator, and whatever is left over is the residual to be squared away.</div>
+      </div>
+      <div class="repro">
+        <div class="r-head"><span class="label">Reproduce · code/pde-four-ways</span></div>
+        <pre><span class="p">$ </span>git clone https://github.com/numerocracy/numerocracy.github.io && cd numerocracy.github.io/code/pde-four-ways
+<span class="p">$ </span>python -m venv .venv && .venv/bin/pip install -r requirements.txt
+<span class="p">$ </span>.venv/bin/python run.py          <span class="p"># writes results.json in about a minute</span></pre>
+      </div>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
+    <div class="prose">
+      <div class="chart" id="cost-chart">
+        <div class="ch-head"><span class="label">Error against wall time · log-log</span><span class="label mute">down and to the left is better</span></div>
+        <svg id="cost-svg" viewBox="0 0 680 380" role="img" aria-label="Log-log chart of absolute error against wall time for each solver"></svg>
+        <div class="legend-row" id="cost-legend"></div>
+      </div>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Method</th><th>Finest setting</th><th class="n">Error at S₀</th><th class="n">Time</th><th class="n">Order (theory)</th></tr></thead>
+        <tbody>
+          <tr class="hl"><td>Crank–Nicolson FD</td><td>M = N = 1600</td><td class="n">5.10e−5</td><td class="n">0.23 s</td><td class="n">2.00 (2)</td></tr>
+          <tr><td>Implicit Euler FD</td><td>M = N = 1600</td><td class="n">7.07e−4</td><td class="n">0.23 s</td><td class="n">1.20 (1)</td></tr>
+          <tr><td>Binomial lattice</td><td>N = 3200</td><td class="n">6.25e−4</td><td class="n">5.5 ms</td><td class="n">1.00 (1)</td></tr>
+          <tr><td>Monte Carlo, antithetic</td><td>10⁶ paths, RMSE of 20 seeds</td><td class="n">1.06e−2</td><td class="n">8.0 ms</td><td class="n">0.49 (½)</td></tr>
+          <tr><td>PINN, 3 × 64 tanh</td><td>Adam 4,000 + L-BFGS</td><td class="n">2.12e−2</td><td class="n">61 s to train · 35 µs per call</td><td class="n">—</td></tr>
+        </tbody>
+      </table></div>
+      <p>Orders are least-squares slopes over the asymptotic range: M = N ≥ 200 for both finite-difference schemes, even N from 200 to 3,200 for the lattice, and every path count for Monte Carlo. Implicit Euler reads 1.20 rather than 1 because its spatial error has not yet died out in this range; the last two points alone give 1.10. The finite-difference timings include pure-Python overhead in the tridiagonal solver, which is why they look slow next to the vectorised lattice.</p>
+      <h3>Where the kink matters: Rannacher start-up</h3>
+      <div class="tbl-wrap"><table class="tbl">
+        <thead><tr><th>Grid</th><th class="n">Plain Crank–Nicolson</th><th class="n">With Rannacher</th></tr></thead>
+        <tbody>
+          <tr><td>M = 1600, N = 25</td><td class="n">7.47e−2</td><td class="n">1.33e−3</td></tr>
+          <tr><td>M = 1600, N = 100</td><td class="n">6.50e−3</td><td class="n">1.31e−4</td></tr>
+          <tr><td>M = N = 1600</td><td class="n">5.06e−5</td><td class="n">5.10e−5</td></tr>
+        </tbody>
+      </table></div>
+      <p>With a fine spatial grid and coarse time steps, the kink in the payoff excites oscillations that Crank–Nicolson never damps, and two implicit half-steps cut the error 50-fold. When time and space are refined together, it makes no difference. That is exactly what the theory of the scheme's stability predicts.</p>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">06</span><h2>What it's useful for</h2></div></header>
+    <div class="prose">
+      <div class="eq-block">
+        <div class="eq-name">THE COST OF ONE MORE DIGIT</div>
+        <div class="eq">$$\begin{gathered}n_{\text{MC}} \propto \varepsilon^{-2}\qquad\text{vs}\qquad W_{\text{CN}} \propto N^{\,1+d} \propto \varepsilon^{-(1+d)/2}\\[6pt] d = \text{number of assets}\end{gathered}$$</div>
+        <div class="read"><span class="label">How it is used</span><span>For one asset, ten times more accuracy costs Monte Carlo a hundred times more paths but Crank–Nicolson only about ten times more work. Each extra asset adds a grid dimension, though, and the PDE's cost explodes while Monte Carlo's rate does not change. Around three assets the two exponents cross and the ranking flips. This is the curse of dimensionality in one line, and why neural PDE solvers are studied for high-dimensional problems.</span></div>
+      </div>
+      <ul>
+        <li><strong>Choosing a method is an engineering decision.</strong> Smooth, low-dimensional problem: finite differences. Path-dependent or many assets: Monte Carlo. Early exercise in one dimension: a lattice.</li>
+        <li><strong>A trained network is a whole surface.</strong> Once fitted, the PINN answers any (S, τ) in its domain in 35 µs, with no re-solve. That pays off when the same equation is queried millions of times.</li>
+        <li><strong>The same physics-informed idea carries over to climate.</strong> A loss that respects a governing equation is the core of the flood-and-drought model listed under <a href="../../#impact">Impact</a>.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">07</span><h2>Learnings</h2></div></header>
+    <div class="prose">
+      <ul>
+        <li><strong>Theory predicts measurements.</strong> Orders of 2.00, 1.00 and 0.49 against 2, 1 and ½. When a measured order disagrees, it points to something real: here, a spatial error that had not died out.</li>
+        <li><strong>Non-smooth data needs care.</strong> The payoff kink is invisible in a fine-grid study and dominant in a coarse-time one. Testing both regimes found it.</li>
+        <li><strong>Neural solvers are flexible but slow to converge.</strong> Tripling the L-BFGS budget only moved the error from 0.021 to 0.015. In one dimension classical numerics win easily; the case for PINNs is high dimension and repeated queries.</li>
+        <li><strong>Next:</strong> a two-asset basket option, to measure the crossover where Monte Carlo overtakes the grid, and a PINN on the same problem.</li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="chapter reveal">
+    <header><div class="sticky"><span class="n">08</span><h2>References</h2></div></header>
+    <div>
+      <ol class="refs">
+        <li><span><b>J. Crank, P. Nicolson.</b> A Practical Method for Numerical Evaluation of Solutions of Partial Differential Equations of the Heat-Conduction Type. Proc. Cambridge Philosophical Society, 1947.<span class="how">The θ = ½ scheme.</span></span></li>
+        <li><span><b>R. Rannacher.</b> Finite Element Solution of Diffusion Problems with Irregular Data. Numerische Mathematik, 1984.<span class="how">Implicit start-up steps for non-smooth initial data.</span></span></li>
+        <li><span><b>M. Raissi, P. Perdikaris, G. E. Karniadakis.</b> Physics-Informed Neural Networks. Journal of Computational Physics, 2019.<span class="how">The PINN formulation.</span></span></li>
+        <li><span><b>D. Leisen, M. Reimer.</b> Binomial Models for Option Valuation: Examining and Improving Convergence. Applied Mathematical Finance, 1996.<span class="how">Why the lattice error oscillates with N.</span></span></li>
+        <li><span><b>P. Glasserman.</b> Monte Carlo Methods in Financial Engineering. Springer, 2003.<span class="how">Antithetic variates and variance reduction.</span></span></li>
+        <li><span><b>P. Wilmott, S. Howison, J. Dewynne.</b> The Mathematics of Financial Derivatives. Cambridge University Press, 1995.<span class="how">Finite differences for the Black–Scholes equation in log-price.</span></span></li>
+      </ol>
+    </div>
+  </section>
+
+  <nav class="next-prev" aria-label="More case studies">
+    <a href="../motor-saathi/"><span class="label">← 05 · Previous</span><div class="t">Motor Saathi</div></a>
+    <a href="../stark-proximity-gaps/"><span class="label">Back to · 01 →</span><div class="t">Where STARK proofs break</div></a>
+  </nav>
+</main>
+
+<footer class="foot" style="padding-top:48px">
+  <div class="wrap">
+    <div class="base" style="margin-top:0"><span>© <span data-year>2026</span> Numerocracy</span><span><a href="mailto:arpit_kumar@outlook.com">arpit_kumar@outlook.com</a> · <a href="https://github.com/Pseud0n1nja" target="_blank" rel="noopener">GitHub</a></span></div>
+  </div>
+</footer>
+
+<script>
+/* Error-vs-time chart, drawn from the study's own results.json. */
+(async () => {
+  const svg = document.getElementById("cost-svg"), legend = document.getElementById("cost-legend");
+  let d;
+  try { d = await (await fetch("../../code/pde-four-ways/results.json")).json(); }
+  catch (e) { svg.outerHTML = '<p style="padding:14px">Chart data could not be loaded.</p>'; return; }
+  const css = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
+  const series = [
+    { name: "Crank–Nicolson", pts: d.fd_cn.map(p => [p.time_s, p.err_s0]), color: "#2323ff", w: 2.4 },
+    { name: "Implicit Euler", pts: d.fd_implicit.map(p => [p.time_s, p.err_s0]), color: css("--mute"), w: 1.6, dash: "5 4" },
+    { name: "Binomial lattice (even N)", pts: d.lattice.filter(p => p.N % 2 === 0).map(p => [p.time_s, Math.abs(p.err)]), color: css("--fg"), w: 1.6 },
+    { name: "Monte Carlo (RMSE)", pts: d.mc.map(p => [p.time_s, p.rmse]), color: "#e0a96d", w: 1.6 },
+    { name: "PINN (training time)", pts: [[d.pinn.train_time_s, d.pinn.err_s0]], color: css("--link"), w: 0, marker: true }
+  ];
+  const W = 680, H = 380, pad = { l: 64, r: 18, t: 16, b: 44 };
+  const xs = series.flatMap(s => s.pts.map(p => p[0])), ys = series.flatMap(s => s.pts.map(p => p[1]));
+  const lx0 = Math.floor(Math.log10(Math.min(...xs))), lx1 = Math.ceil(Math.log10(Math.max(...xs)));
+  const ly0 = Math.floor(Math.log10(Math.min(...ys))), ly1 = Math.ceil(Math.log10(Math.max(...ys)));
+  const X = v => pad.l + (Math.log10(v) - lx0) / (lx1 - lx0) * (W - pad.l - pad.r);
+  const Y = v => pad.t + (ly1 - Math.log10(v)) / (ly1 - ly0) * (H - pad.t - pad.b);
+  const fg = css("--fg"), rule = css("--rule-strong"), mute = css("--mute");
+  let g = "";
+  for (let e = lx0; e <= lx1; e++) g += `<line x1="${X(10 ** e)}" y1="${pad.t}" x2="${X(10 ** e)}" y2="${H - pad.b}" stroke="${rule}" stroke-opacity=".35"/><text x="${X(10 ** e)}" y="${H - pad.b + 18}" fill="${mute}" font-size="11" text-anchor="middle" font-family="JetBrains Mono, monospace">1e${e}</text>`;
+  for (let e = ly0; e <= ly1; e++) g += `<line x1="${pad.l}" y1="${Y(10 ** e)}" x2="${W - pad.r}" y2="${Y(10 ** e)}" stroke="${rule}" stroke-opacity=".35"/><text x="${pad.l - 8}" y="${Y(10 ** e) + 4}" fill="${mute}" font-size="11" text-anchor="end" font-family="JetBrains Mono, monospace">1e${e}</text>`;
+  g += `<text x="${(pad.l + W - pad.r) / 2}" y="${H - 6}" fill="${mute}" font-size="12" text-anchor="middle">wall time (seconds)</text>`;
+  g += `<text x="14" y="${(pad.t + H - pad.b) / 2}" fill="${mute}" font-size="12" text-anchor="middle" transform="rotate(-90 14 ${(pad.t + H - pad.b) / 2})">absolute error</text>`;
+  for (const s of series) {
+    if (s.marker) { const [x, y] = s.pts[0]; g += `<rect x="${X(x) - 6}" y="${Y(y) - 6}" width="12" height="12" fill="none" stroke="${s.color}" stroke-width="2"/>`; continue; }
+    const path = s.pts.slice().sort((a, b) => a[0] - b[0]).map((p, i) => (i ? "L" : "M") + X(p[0]).toFixed(1) + " " + Y(p[1]).toFixed(1)).join(" ");
+    g += `<path d="${path}" fill="none" stroke="${s.color}" stroke-width="${s.w}" ${s.dash ? `stroke-dasharray="${s.dash}"` : ""}/>`;
+    for (const p of s.pts) g += `<circle cx="${X(p[0])}" cy="${Y(p[1])}" r="2.6" fill="${s.color}"/>`;
+  }
+  svg.innerHTML = g;
+  legend.innerHTML = series.map(s => `<span><i style="background:${s.color}${s.marker ? ";height:10px;width:10px;background:none;border:2px solid " + s.color : ""}"></i>${s.name}</span>`).join("");
+})();
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
+<script defer src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script defer src="../../assets/js/dither.js"></script>
+<script defer src="../../assets/js/site.js"></script>
+</body>
+</html>

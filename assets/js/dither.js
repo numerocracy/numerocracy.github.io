@@ -313,6 +313,37 @@
       };
     },
 
+    // Black–Scholes solution surface V(ln S, tau), with a finite-difference mesh
+    // drawn over it that refines (coarse -> fine) every few seconds.
+    pde() {
+      let T = 0, level = 0;
+      const steps = [24, 12, 6];
+      const ncdf = z => 0.5 * (1 + Math.tanh(0.7978845608 * (z + 0.044715 * z * z * z)));
+      return {
+        init(r) {
+          const { w, h, val } = r, sig = 0.35;
+          for (let y = 0; y < h; y++) {
+            const tau = 0.03 + 0.97 * (1 - y / (h - 1));
+            const sT = sig * Math.sqrt(tau);
+            for (let x = 0; x < w; x++) {
+              const lx = -1.2 + 2.4 * x / (w - 1), S = Math.exp(lx);
+              const d1 = (lx + 0.5 * sig * sig * tau) / sT, d2 = d1 - sT;
+              val[y * w + x] = Math.min(1, Math.sqrt(Math.max(0, S * ncdf(d1) - ncdf(d2)) / 2.4));
+            }
+          }
+          this.step(r);
+        },
+        step(r) {
+          const { w, h, hi } = r;
+          if (++T % 90 === 0) level = (level + 1) % steps.length;
+          const s = steps[level];
+          hi.fill(0);
+          for (let y = 0; y < h; y += s) for (let x = 0; x < w; x += 3) hi[y * w + x] = 1;
+          for (let x = 0; x < w; x += s) for (let y = 0; y < h; y += 3) hi[y * w + x] = 1;
+        }
+      };
+    },
+
     // Footer: slow interference field fading in from the bottom.
     field() {
       let T = 0;
