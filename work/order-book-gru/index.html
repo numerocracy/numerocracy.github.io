@@ -40,7 +40,7 @@
       <div><span class="label">Competition</span>Wunder Fund "Alpha Connectome", Nov 2026</div>
       <div><span class="label">Standing</span>Practice run after the deadline: scored with the organisers' metric, not ranked</div>
       <div><span class="label">Tools</span>PyTorch on Apple GPU, ONNX Runtime, Parquet</div>
-      <div><span class="label">Code</span>Private repository for now · available on request</div>
+      <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/orderbook-gru-connectome" target="_blank" rel="noopener">orderbook-gru-connectome ↗</a></div>
     </div>
   </header>
 </div>
@@ -149,7 +149,7 @@
     <div class="prose">
       <div class="eng"><div><span class="label">Language</span><span class="v">Python · PyTorch · ONNX</span></div><div><span class="label">Size</span><span class="v">710 lines across 8 modules</span></div><div><span class="label">Validated</span><span class="v">ONNX output matches PyTorch to 1e−6; scored row by row through the organisers' interface</span></div><div><span class="label">Speed</span><span class="v">26.9 µs per prediction</span></div><div><span class="label">Hardware</span><span class="v">Apple M4: GPU to train, 1 CPU thread to serve</span></div></div>
       <div class="code">
-        <div class="c-head"><span>src/common.py · the competition metric, used as the training loss</span><span>Python · lines 103–119</span></div>
+        <div class="c-head"><span><a href="https://github.com/Pseud0n1nja/orderbook-gru-connectome/blob/main/src/common.py#L103-L119" target="_blank" rel="noopener">src/common.py ↗</a> · the competition metric, used as the training loss</span><span>Python · lines 103–119</span></div>
         <pre><code class="language-python">def wp_loss(pred: torch.Tensor, y: torch.Tensor, valid: torch.Tensor) -&gt; torch.Tensor:
     &quot;&quot;&quot;Negative batch Weighted Pearson, weights |clip(y)|, averaged over 2 targets.
 
@@ -170,8 +170,9 @@
         <div class="c-note">Every quantity is weighted by |y|, so the gradient pushes hardest on the large moves the judge cares about. The small epsilons keep the loss finite on batches where a target is nearly constant.</div>
       </div>
       <div class="repro">
-        <div class="r-head"><span class="label">Reproduce · order-book-gru-connectome</span><span class="label mute">repository private for now · available on request</span></div>
-        <pre><span class="p">$ </span>uv venv --python 3.11 .venv &amp;&amp; uv pip install -r requirements.txt
+        <div class="r-head"><span class="label">Reproduce · <a href="https://github.com/Pseud0n1nja/orderbook-gru-connectome" target="_blank" rel="noopener">orderbook-gru-connectome ↗</a></span><span class="label mute">MIT licence</span></div>
+        <pre><span class="p">$ </span>git clone https://github.com/Pseud0n1nja/orderbook-gru-connectome &amp;&amp; cd orderbook-gru-connectome
+<span class="p">$ </span>uv venv --python 3.11 .venv &amp;&amp; uv pip install -r requirements.txt
 <span class="p">$ </span>./scripts/get_data.sh                     # ~34 GB official starter pack
 <span class="p">$ </span>.venv/bin/python src/train.py --name gru128_d --batch 256 --chunk 1000 --epochs 4
 <span class="p">$ </span>.venv/bin/python src/evaluate.py runs/gru128_d/best.pt

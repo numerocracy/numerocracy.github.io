@@ -40,7 +40,7 @@
       <div><span class="label">Competition</span>starks.provably.fast open maths challenge ("Bunker"), Nov 2026</div>
       <div><span class="label">Standing</span>19th of 37 on the final event board · 8th of 21 in the last hour</div>
       <div><span class="label">Tools</span>Python, multi-threaded C, Lean 4 + Mathlib + ArkLib</div>
-      <div><span class="label">Artefacts</span>Scripts, outputs and SHA-256 hashes on the challenge bulletin</div>
+      <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/reed-solomon-list-search" target="_blank" rel="noopener">reed-solomon-list-search ↗</a></div>
     </div>
   </header>
 </div>
@@ -143,7 +143,7 @@
     <div class="prose">
       <div class="eng"><div><span class="label">Language</span><span class="v">C11 + pthreads; Python</span></div><div><span class="label">Size</span><span class="v">202-line search engine · 98-line field arithmetic</span></div><div><span class="label">Validated</span><span class="v">matches another team's exact check (11,240 sets, 155 members); certifier 504 / 504</span></div><div><span class="label">Speed</span><span class="v">225.8M subsets per word: 2.38 s on 1 thread, 0.52 s on 10</span></div><div><span class="label">Hardware</span><span class="v">Apple M4, 10 threads</span></div></div>
       <div class="code">
-        <div class="c-head"><span>list32.c · depth-first search over 12-point complements</span><span>C · lines 117–150</span></div>
+        <div class="c-head"><span><a href="https://github.com/Pseud0n1nja/reed-solomon-list-search/blob/main/src/list32.c#L117-L150" target="_blank" rel="noopener">src/list32.c ↗</a> · depth-first search over 12-point complements</span><span>C · lines 117–150</span></div>
         <pre><code class="language-c">static void dfs(int depth, int start, u64 g[13][4][15], u32 mask, tstate *ts) {
     /* g[depth][i][j] valid for j = depth..14 */
     if (depth == 12) {
@@ -179,6 +179,13 @@ static void *worker(void *arg) {
     free(g);
     return NULL;</code></pre>
         <div class="c-note">Each level multiplies the running polynomial by one more factor (x − ζ<sup>u</sup>), updating only the coefficients that can still change the three conditions. Threads take starting pairs from a shared atomic counter, so all ten cores stay busy without locks.</div>
+      </div>
+      <div class="repro">
+        <div class="r-head"><span class="label">Reproduce · <a href="https://github.com/Pseud0n1nja/reed-solomon-list-search" target="_blank" rel="noopener">reed-solomon-list-search ↗</a></span><span class="label mute">MIT licence · standard-library Python + a C compiler</span></div>
+        <pre><span class="p">$ </span>git clone https://github.com/Pseud0n1nja/reed-solomon-list-search &amp;&amp; cd reed-solomon-list-search
+<span class="p">$ </span>cc -O3 -o src/list32 src/list32.c -lpthread
+<span class="p">$ </span>NT=10 ./src/list32 word 0 1446056615 0 0 0 0 0 0 0 0 0 0 0 1 0 &gt; sets.txt   <span class="p"># qualifying 12-sets: 504</span>
+<span class="p">$ </span>python3 -I counterexample/counterexample_9345c752.py                       <span class="p"># COUNTEREXAMPLE CONFIRMED</span></pre>
       </div>
       <div class="chart">
         <div class="ch-head"><span class="label">Thread scaling · the 504-instance word, measured</span><span class="label mute">Apple M4 · best of 3 runs</span></div>
