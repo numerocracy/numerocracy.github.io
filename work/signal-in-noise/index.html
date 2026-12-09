@@ -38,7 +38,7 @@
     <p class="dek">In market forecasting, a genuinely good prediction correlates with the outcome at about 0.05. At that signal-to-noise ratio, <b>almost every pattern you find is a mirage.</b> Two tournaments in November 2026, one question: how do you show that an edge is real before trusting it?</p>
     <div class="cs-meta">
       <div><span class="label">Competition</span>AlphaNova Biweekly (S2 C1) · CrunchDAO DataCrunch #2, Nov 2026</div>
-      <div><span class="label">Standing</span>AlphaNova live scoring runs to 1 Jan 2027 · CrunchDAO walk-forward Sharpe 1.46</div>
+      <div><span class="label">Standing</span>AlphaNova: 10th of 884 (current) · DataCrunch #2: 47th of 15,396 submissions</div>
       <div><span class="label">Tools</span>NumPy, pandas, LightGBM, ridge regression</div>
       <div><span class="label">Discipline</span>Causal, deterministic, walk-forward; 80+ experiments logged in order</div>
     </div>
@@ -64,7 +64,7 @@
     <ol>
       <li><b>Problem</b><span>Rank anonymous assets by their future returns when almost all of the variation is noise, and be scored on data you have never seen.</span></li>
       <li><b>Approach</b><span>Reverse-engineer the target; start from economic intuition (short-term reversal); pay for trading costs; rebuild the organiser's overfitting test locally; validate walk-forward with a gap; blend models of different families.</span></li>
-      <li><b>Result</b><span>CrunchDAO: correlation 0.0477, Sharpe 1.46, 92% of periods positive. AlphaNova: the first signal was rejected as overfit; the rejection was reproduced, the signal hardened, and a learned model that failed was written up as a negative result.</span></li>
+      <li><b>Result</b><span>AlphaNova: currently 10th of 884. CrunchDAO DataCrunch #2: 47th of 15,396 submissions, with walk-forward correlation 0.0477, Sharpe 1.46, 92% of periods positive. On AlphaNova, the first signal was rejected as overfit; the rejection was reproduced, the signal hardened, and a learned model that failed was written up as a negative result.</span></li>
       <li><b>Use</b><span>Three weakly correlated signals combine into a stronger portfolio, and the rebuilt overfitting gate is a reusable test for any strategy.</span></li>
     </ol>
   </section>
@@ -152,9 +152,9 @@ def gate_full(cls, p, n=20, last=None, tag=&quot;&quot;):
     <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
     <div class="prose">
       <div class="standing">
-        <div class="s-head"><span class="label">Standing</span><span class="label">Benchmarks</span></div>
-        <div class="s-grid"><div><div class="v">0.0275</div><div class="k">AlphaNova signal A, local walk-forward Sharpe</div></div><div><div class="v">0.0116</div><div class="k">top signal on the public board, 16 Nov</div></div><div><div class="v">1.46</div><div class="k">CrunchDAO Sharpe of per-period correlation</div></div></div>
-        <div class="s-note">AlphaNova's live evaluation runs from 1 December 2026 to 1 January 2027, so final ranks are not out yet. The public board also scores data participants never see, so the comparison is indicative only.</div>
+        <div class="s-head"><span class="label">Standing</span><span class="label">Two tournaments</span></div>
+        <div class="s-grid"><div><div class="v">10 / 884</div><div class="k">AlphaNova, current standing (top 1.2%)</div></div><div><div class="v">47 / 15,396</div><div class="k">CrunchDAO DataCrunch #2, among all submissions (top 0.3%)</div></div><div><div class="v">1.46</div><div class="k">CrunchDAO walk-forward Sharpe of per-period correlation</div></div></div>
+        <div class="s-note">AlphaNova's live evaluation runs from 1 December 2026 to 1 January 2027, so the standing shown is the current one and may still move before final results.</div>
       </div>
       <h3>CrunchDAO DataCrunch #2</h3>
       <p>Walk-forward over periods 601–781, three folds, four-period embargo: <strong>mean per-period correlation 0.0477, Sharpe 1.46, positive in 92% of periods.</strong></p>

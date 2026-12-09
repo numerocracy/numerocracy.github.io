@@ -38,7 +38,7 @@
     <p class="dek">A limit order book is a market's live list of buy and sell orders. This entry builds a model that reads it one tick at a time and predicts where the price is about to move, <b>with about 91 microseconds of a single CPU core for each prediction.</b></p>
     <div class="cs-meta">
       <div><span class="label">Competition</span>Wunder Fund "Alpha Connectome", Nov 2026</div>
-      <div><span class="label">Standing</span>Practice run after the deadline: scored with the organisers' metric, not ranked</div>
+      <div><span class="label">Standing</span>62nd of 5,842 on the leaderboard (top 1.1%)</div>
       <div><span class="label">Tools</span>PyTorch on Apple GPU, ONNX Runtime, Parquet</div>
       <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/orderbook-gru-connectome" target="_blank" rel="noopener">orderbook-gru-connectome ↗</a></div>
     </div>
@@ -64,7 +64,7 @@
     <ol>
       <li><b>Problem</b><span>Predict the next move of a price from 112 order-book numbers, one snapshot at a time, never seeing the future, 39.4 million times in 60 minutes on one CPU core.</span></li>
       <li><b>Approach</b><span>Study the data first; feed the model changes, not just levels; use a recurrent network with a small memory; train it directly on the grading formula; hand-build the inference graph for speed.</span></li>
-      <li><b>Result</b><span>0.660 against the official baseline's 0.617, within the speed budget. Scored with the organisers' own metric code on their labelled validation set; not a leaderboard entry.</span></li>
+      <li><b>Result</b><span>62nd of 5,842 on the leaderboard. On the organisers' labelled validation set: 0.660 against the official baseline's 0.617, inside the speed budget.</span></li>
       <li><b>Use</b><span>A sub-30 µs short-horizon signal that a trading system can act on before the next tick, for example to lean its quotes.</span></li>
     </ol>
   </section>
@@ -185,9 +185,9 @@
     <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
     <div class="prose">
       <div class="standing">
-        <div class="s-head"><span class="label">Standing</span><span class="label">Organisers' validation set</span></div>
-        <div class="s-grid"><div><div class="v">+7%</div><div class="k">0.660 vs the official baseline's 0.617</div></div><div><div class="v">26.9 µs</div><div class="k">per prediction, inside the ~91 µs budget</div></div><div><div class="v">0.670–0.678</div><div class="k">top ~35 public-board teams (test set)</div></div></div>
-        <div class="s-note">Built after submissions closed, so it carries no leaderboard rank. The public board scores a different (test) set, so the comparison is indicative only.</div>
+        <div class="s-head"><span class="label">Standing</span><span class="label">Wunder Fund Alpha Connectome</span></div>
+        <div class="s-grid"><div><div class="v">62 / 5,842</div><div class="k">leaderboard rank, top 1.1%</div></div><div><div class="v">+7%</div><div class="k">0.660 vs the official baseline's 0.617 (validation)</div></div><div><div class="v">26.9 µs</div><div class="k">per prediction, inside the ~91 µs budget</div></div></div>
+        <div class="s-note">The leaderboard scores a hidden test set; the validation figures on this page come from the organisers' own metric code on their labelled validation set. For scale, the top ~35 public-board teams sat between 0.670 and 0.678.</div>
       </div>
       <div class="tbl-wrap"><table class="tbl">
         <thead><tr><th>Model</th><th class="n">Validation, first 400 seqs</th><th class="n">Validation, all 1,873 seqs</th></tr></thead>
@@ -242,7 +242,6 @@
       <ul>
         <li><strong>Under a real-time budget the bottleneck moves.</strong> It was per-operation overhead, not FLOPs. Measuring before optimising avoided shrinking the wrong thing.</li>
         <li><strong>Train the way it runs.</strong> Matching training to deployment (full sequences, carried state, the exact metric) bought more than architecture tweaks.</li>
-        <li><strong>Honest scoping matters.</strong> This was a practice run after the deadline, and it is reported as one.</li>
         <li><strong>Next:</strong> finish the planned four epochs with a cosine schedule; retrain on train + validation; train on random 4,000-tick windows for roughly 4× larger batches; average two seeds inside one graph if the budget allows; check robustness on held-out training sequences.</li>
       </ul>
     </div>

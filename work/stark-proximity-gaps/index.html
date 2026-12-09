@@ -38,7 +38,7 @@
     <p class="dek">STARKs let anyone check an enormous computation by reading a tiny proof, and they already secure real systems. Their security rests on <b>a counting problem about polynomials over a finite field that nobody has solved exactly.</b> This entry attacks it from three directions: construction, exhaustive search and formal proof.</p>
     <div class="cs-meta">
       <div><span class="label">Competition</span>starks.provably.fast open maths challenge ("Bunker"), Nov 2026</div>
-      <div><span class="label">Standing</span>19th of 37 on the final event board · 8th of 21 in the last hour</div>
+      <div><span class="label">Standing</span>Best standing 3rd · currently 17th</div>
       <div><span class="label">Tools</span>Python, multi-threaded C, Lean 4 + Mathlib + ArkLib</div>
       <div><span class="label">Code</span><a href="https://github.com/Pseud0n1nja/reed-solomon-list-search" target="_blank" rel="noopener">reed-solomon-list-search ↗</a></div>
     </div>
@@ -64,7 +64,7 @@
     <ol>
       <li><b>Problem</b><span>A STARK verifier mixes two claims with a random number z. For a few "bad" values of z, a false claim slips through. How many bad z can there be? Theory gives bounds; the true numbers are unknown.</span></li>
       <li><b>Approach</b><span>Turn "count bad challenges" into "count polynomials near one word", then construct examples, search exhaustively in C, and re-derive other people's claims from the definitions, including in Lean.</span></li>
-      <li><b>Result</b><span>Rebuilt and certified the best-known 504; found no 505 in the search (a documented negative result); refuted one posted lemma with a counterexample; reproduced published counts independently.</span></li>
+      <li><b>Result</b><span>Best leaderboard standing 3rd (currently 17th). Rebuilt and certified the best-known 504; found no 505 in the search (a documented negative result); refuted one posted lemma with a counterexample; reproduced published counts independently.</span></li>
       <li><b>Use</b><span>A count of bad challenges is a security budget: it tells protocol designers how large a field the random challenge must come from.</span></li>
     </ol>
   </section>
@@ -208,9 +208,9 @@ static void *worker(void *arg) {
     <header><div class="sticky"><span class="n">05</span><h2>Results</h2></div></header>
     <div class="prose">
       <div class="standing">
-        <div class="s-head"><span class="label">Standing</span><span class="label">Bunker event · 5 Nov 2026</span></div>
-        <div class="s-grid"><div><div class="v">19th / 37</div><div class="k">final event board (frozen at close), 175 points</div></div><div><div class="v">8th / 21</div><div class="k">over the final scoring hour</div></div><div><div class="v">1st / 4</div><div class="k">6 Nov 10-hour window board</div></div></div>
-        <div class="s-note">Eight further leads filed inside the window stayed unprocessed after the platform's admission queue stalled, and were not counted. Board snapshots are archived with the entry.</div>
+        <div class="s-head"><span class="label">Standing</span><span class="label">provably.fast · Bunker leaderboard</span></div>
+        <div class="s-grid"><div><div class="v">3rd</div><div class="k">best standing</div></div><div><div class="v">17th</div><div class="k">current standing</div></div><div><div class="v">8th / 21</div><div class="k">final scoring hour of the 5 Nov event</div></div></div>
+        <div class="s-note">On the 5 November event board: 19th of 37 at the close, 8th of 21 over the final hour, and 1st of 4 on the 6 November window. Eight further leads filed inside that window stayed unprocessed after the platform's admission queue stalled, and were not counted.</div>
       </div>
       <p>Seven results, each with the check that backs it. The negative result and the counterexample matter most.</p>
       <div class="tbl-wrap"><table class="tbl">
